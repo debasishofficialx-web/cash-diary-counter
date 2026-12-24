@@ -1,5 +1,5 @@
 import './style.css';
-import { openDatabase, getAccounts, getGrandTotalPaise } from './database.js';
+import { openDatabase, getAccounts, getGrandTotalPaise, getAccount, addAccount } from './database.js';
 import { renderCashCounter } from './cash-counter.js';
 import { renderDiaryCalculator } from './diary-calculator.js';
 import {
@@ -111,6 +111,14 @@ function renderExpenseRows() {
 }
 
 async function getLiveDailySnapshot(categories) {
+  // Create only missing Diary accounts. Existing accounts, balances and transactions remain untouched.
+  for (const category of categories) {
+    const existingAccount = await getAccount(category.id);
+    if (!existingAccount) {
+      await addAccount({ id: category.id, name: category.name, openingBalance: 0 });
+    }
+  }
+
   const accounts = await getAccounts();
   const byId = new Map(accounts.map(account => [account.id, account]));
   const cashPaise = Number(byId.get('cash')?.balancePaise || 0);
