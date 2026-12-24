@@ -249,6 +249,73 @@ export async function addMovement({
 }
 
 /**
+ * Adds multiple incoming amounts to their respective accounts.
+ * Each amount is expressed in rupees. Existing balances are increased,
+ * never replaced. All balances and history entries save atomically.
+ */
+export async function addBatchMovements({
+  movements,
+  description = '',
+  date = new Date().toISOString()
+}) {
+  if (!Array.isArray(movements) || movements.length === 0) {
+    throw new Error('অন্তত একটি মাধ্যমের টাকার পরিমাণ লিখুন।');
+  }
+
+  const prepared = movements.map(item => ({
+    accountId: String(item?.accountId || '').trim(),
+    amountPaise: toPaise(item?.amount)
+  }));
+
+  const accountIds = prepared.map(item => item.accountId);
+  if (accountIds.some(id => !id) || new Set(accountIds).size !== accountIds.length) {
+    throw new Error('মাধ্যম সঠিক নয় অথবা একই মাধ্যম একাধিকবার দেওয়া হয়েছে।');
+  }
+
+  const db = await openDatabase();
+  const tx = db.transaction(
+    ['accounts', 'transactions'],
+    'readwrite'
+  );
+
+  const accounts = tx.objectStore('accounts');
+  const history = tx.objectStore('transactions');
+  const updatedAccounts = [];
+
+  for (const item of prepared) {
+    const account = await requestResult(accounts.get(item.accountId));
+
+    if (!account || !account.isActive) {
+      tx.abort();
+      throw new Error('নির্বাচিত মাধ্যম পাওয়া যায়নি।');
+    }
+
+    const nextBalance = (account.balancePaise || 0) + item.amountPaise;
+    account.balancePaise = nextBalance;
+    account.updatedAt = new Date().toISOString();
+
+    accounts.put(account);
+    history.add({
+      id: makeId(),
+      accountId: account.id,
+      accountName: account.name,
+      type: 'in',
+      amountPaise: item.amountPaise,
+      balanceAfterPaise: nextBalance,
+      description: String(description).trim(),
+      date,
+      createdAt: new Date().toISOString(),
+      source: 'diary-calculator'
+    });
+
+    updatedAccounts.push(account);
+  }
+
+  await transactionDone(tx);
+  return { savedCount: updatedAccounts.length, accounts: updatedAccounts };
+}
+
+/**
  * Reconciles a counted Cash total with the saved Cash balance.
  * Only the difference is recorded, preventing the full counted
  * amount from being added twice.
