@@ -1,6 +1,7 @@
 import './style.css';
 import { openDatabase, getAccounts, getGrandTotalPaise } from './database.js';
 import { renderCashCounter } from './cash-counter.js';
+import { renderDiaryCalculator } from './diary-calculator.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -108,7 +109,6 @@ function escapeHtml(value) {
 }
 
 const pageNames = {
-  diary: ['Diary Calculator', 'বিভিন্ন মাধ্যমে থাকা টাকার হিসাব'],
   movement: ['Money In / Out', 'টাকা যোগ ও বের হওয়ার হিসাব'],
   history: ['History', 'পুরোনো হিসাব ও পরিবর্তনের ইতিহাস'],
   settings: ['Settings', 'অ্যাপের সেটিংস']
@@ -155,6 +155,35 @@ async function renderPage(page) {
     return;
   }
 
+  if (page === 'diary') {
+    $('app').innerHTML = `
+      <header class="topbar">
+        <div class="topbar-row">
+          <div class="brand">Cash Diary Counter</div>
+          <button class="header-icon" onclick="navigate('home')" aria-label="Home">⌂</button>
+        </div>
+      </header>
+      <main class="container">
+        <h2 class="page-title">Diary Calculator</h2>
+        <p class="page-subtitle">বিভিন্ন মাধ্যমে থাকা টাকা একসঙ্গে হিসাব করে যোগ করো</p>
+        <div id="diaryCalculatorMount"></div>
+        <button class="primary-btn" style="margin-top:10px" onclick="navigate('home')">← Home-এ ফিরে যাও</button>
+      </main>
+    `;
+
+    try {
+      await renderDiaryCalculator($('diaryCalculatorMount'));
+    } catch (error) {
+      $('diaryCalculatorMount').innerHTML = `
+        <section class="panel" role="alert">
+          <h2 class="page-title">Diary Calculator খোলা যায়নি</h2>
+          <p class="page-subtitle">${escapeHtml(error.message || 'একটু পরে আবার চেষ্টা করুন।')}</p>
+        </section>
+      `;
+    }
+    return;
+  }
+
   const [title, subtitle] = pageNames[page] || ['Page', ''];
   $('app').innerHTML = `
     <header class="topbar">
@@ -168,7 +197,7 @@ async function renderPage(page) {
       <p class="page-subtitle">${subtitle}</p>
       <section class="panel">
         <div style="font-size:38px;text-align:center;margin:15px">
-          ${page === 'diary' ? '📒' : page === 'movement' ? '↕️' : page === 'history' ? '🕘' : '⚙️'}
+          ${page === 'movement' ? '↕️' : page === 'history' ? '🕘' : '⚙️'}
         </div>
         <p style="text-align:center;font-weight:750">${title}</p>
         <p style="text-align:center;color:#748197;font-size:12px;margin-top:8px">
