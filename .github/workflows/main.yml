@@ -1,55 +1,32 @@
-name: Build Cash Diary Counter Android APK
+name: Build Cash Diary Counter
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - "src/**"
-      - "index.html"
-      - "package.json"
-      - "capacitor.config.json"
-      - ".github/workflows/android.yml"
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-  android:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Get source code
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+          node-version: 20
 
       - name: Install dependencies
         run: npm install
 
-      - name: Build web app
+      - name: Build application
         run: npm run build
 
-      - name: Create Android project
-        run: npx cap add android
-
-      - name: Sync web app to Android
-        run: npx cap sync android
-
-      - name: Build debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload Android APK
+      - name: Upload build files
         uses: actions/upload-artifact@v4
         with:
-          name: cash-diary-counter-android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: cash-diary-counter-build
+          path: dist/
