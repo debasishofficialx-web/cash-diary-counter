@@ -1,4 +1,3 @@
-
 const DB_NAME = 'cash-diary-daily-ledger';
 const DB_VERSION = 1;
 
@@ -67,6 +66,7 @@ export function openLedger() {
           resolve(db);
         } catch (error) {
           databasePromise = null;
+          db.close();
           reject(error);
         }
       };
@@ -83,6 +83,7 @@ export function openLedger() {
 
 async function seedCategories(db) {
   const tx = db.transaction('categories', 'readwrite');
+  const done = transactionDone(tx);
   const store = tx.objectStore('categories');
 
   const defaults = [
@@ -93,27 +94,30 @@ async function seedCategories(db) {
     { id: 'upi', name: 'UPI', icon: '📱' }
   ];
 
-  const existing = await requestResult(store.getAll());
-  const ids = new Set(existing.map(item => item.id));
+  const request = store.getAll();
+  request.onsuccess = () => {
+    const ids = new Set(request.result.map(item => item.id));
 
-  for (const item of defaults) {
-    if (!ids.has(item.id)) {
-      store.add({
-        ...item,
-        createdAt: new Date().toISOString(),
-        isActive: true
-      });
+    for (const item of defaults) {
+      if (!ids.has(item.id)) {
+        store.add({
+          ...item,
+          createdAt: new Date().toISOString(),
+          isActive: true
+        });
+      }
     }
-  }
+  };
 
-  await transactionDone(tx);
+  await done;
 }
 
 export async function getDiaryCategories() {
   const db = await openLedger();
   const tx = db.transaction('categories', 'readonly');
+  const done = transactionDone(tx);
   const items = await requestResult(tx.objectStore('categories').getAll());
-  await transactionDone(tx);
+  await done;
 
   return items
     .filter(item => item.isActive !== false)
@@ -128,43 +132,52 @@ export async function addDiaryCategory(name) {
 
   const db = await openLedger();
   const tx = db.transaction('categories', 'readwrite');
+  const done = transactionDone(tx);
   const store = tx.objectStore('categories');
-  const all = await requestResult(store.getAll());
+  const id = `custom-${makeId()}`;
+  let duplicate = false;
 
-  if (all.some(item =>
-    item.name.toLocaleLowerCase() === cleanName.toLocaleLowerCase()
-  )) {
-    tx.abort();
+  const request = store.getAll();
+  request.onsuccess = () => {
+    duplicate = request.result.some(item =>
+      item.name.toLocaleLowerCase() === cleanName.toLocaleLowerCase()
+    );
+
+    if (!duplicate) {
+      store.add({
+        id,
+        name: cleanName,
+        icon: '📒',
+        createdAt: new Date().toISOString(),
+        isActive: true
+      });
+    }
+  };
+
+  await done;
+
+  if (duplicate) {
     throw new Error('এই ক্যাটাগরিটি আগে থেকেই আছে।');
   }
 
-  const id = `custom-${makeId()}`;
-
-  store.add({
-    id,
-    name: cleanName,
-    icon: '📒',
-    createdAt: new Date().toISOString(),
-    isActive: true
-  });
-
-  await transactionDone(tx);
   return id;
 }
 
 export async function getDailyRecord(date) {
   const db = await openLedger();
   const tx = db.transaction('dailyRecords', 'readonly');
+  const done = transactionDone(tx);
   const record = await requestResult(tx.objectStore('dailyRecords').get(date));
-  await transactionDone(tx);
+  await done;
   return record || null;
 }
 
 export async function getDailyRecords() {
   const db = await openLedger();
   const tx = db.transaction('dailyRecords', 'readonly');
+  const done = transactionDone(tx);
   const records = await requestResult(tx.objectStore('dailyRecords').getAll());
-  await transactionDone(tx);
+  await done;
 
   return records.sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -233,9 +246,10 @@ export async function saveDailyRecord({
 
   const db = await openLedger();
   const tx = db.transaction('dailyRecords', 'readwrite');
+  const done = transactionDone(tx);
 
   tx.objectStore('dailyRecords').put(record);
-  await transactionDone(tx);
+  await done;
 
   return record;
 }
