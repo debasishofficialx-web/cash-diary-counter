@@ -19,14 +19,37 @@ jobs:
         with:
           node-version: 20
 
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
       - name: Install dependencies
         run: npm install
 
-      - name: Build application
+      - name: Build web application
         run: npm run build
 
-      - name: Upload build files
+      - name: Upload web build files
         uses: actions/upload-artifact@v4
         with:
-          name: cash-diary-counter-build
+          name: cash-diary-counter-web-build
           path: dist/
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync web assets to Android
+        run: npx cap sync android
+
+      - name: Build Android APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: cash-diary-counter-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
