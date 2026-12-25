@@ -1,9 +1,9 @@
+
 name: Build Cash Diary Counter
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get source code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -28,26 +28,26 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build web application
+      - name: Build web app
         run: npm run build
 
-      - name: Upload web build files
+      - name: Upload web build
         uses: actions/upload-artifact@v4
         with:
           name: cash-diary-counter-web-build
           path: dist/
 
-      - name: Generate Android project
+      - name: Create Android project
         run: npx cap add android
 
-      - name: Sync web assets to Android
+      - name: Sync Android
         run: npx cap sync android
 
-      - name: Build Android APK
+      - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Upload Android APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: cash-diary-counter-apk
