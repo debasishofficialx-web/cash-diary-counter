@@ -1,298 +1,49 @@
 import './style.css';
-import { openDatabase, getAccounts, getGrandTotalPaise, getAccount, addAccount } from './database.js';
-import { renderCashCounter } from './cash-counter.js';
-import { renderDiaryCalculator } from './diary-calculator.js';
-import {
-  getDiaryCategories,
-  addDiaryCategory,
-  getDailyRecord,
-  getDailyRecords,
-  saveDailyRecord,
-  formatLedgerMoney
-} from './daily-ledger.js';
+import { openDatabase, getDay, saveDay, getAllDays, getCategories, addCategory, exportAllData } from './database.js';
 
-const $ = (id) => document.getElementById(id);
-let currentPage = 'home';
-let expenseRows = [];
-
-const money = (paise) => '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
+const app = document.querySelector('#app');
+const NOTES = [500, 200, 100, 50, 20, 10];
+const COINS = [20, 10, 5, 2, 1];
+let page = 'home';
+let selectedDate = localDate();
+let day = null;
+let categories = [];
+let toastTimer;
+function localDate() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function money(value) { return '₹' + (Number(value || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function rupees(value) { return Math.round(Number(value || 0) * 100); }
+function totalCounts(obj, denoms) { return denoms.reduce((s,n) => s + n * Math.max(0, Number(obj?.[n] || 0)), 0) * 100; }
+function cashTotal(d = day) { return totalCounts(d.notes, NOTES) + totalCounts(d.coins, COINS); }
+function diaryTotal(d = day) { return categories.reduce((s,c) => s + Math.max(0, Number(d.diary?.[c.id] || 0)), 0); }
+function grandTotal(d = day) { return cashTotal(d) + diaryTotal(d); }
+function expensesTotal(d = day) { return (d.expenses || []).reduce((s,x) => s + Math.max(0, Number(x.amountPaise || 0)), 0); }
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function dateLabel(date, opts = { day:'numeric', month:'short', year:'numeric' }) { return new Date(`${date}T00:00:00`).toLocaleDateString('bn-IN', opts); }
+function toast(message) { let el = document.querySelector('.toast'); if (!el) { el = document.createElement('div'); el.className='toast'; document.body.append(el); } el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2200); }
+async function persist() { day = await saveDay(day); }
+function header(title, subtitle = '') { return `<header class="page-head"><div class="head-row"><button class="back-btn" data-page="home" aria-label="হোম">‹</button><div class="head-copy"><div class="head-title">${title}</div><div class="head-sub">${subtitle}</div></div><button class="head-setting" data-page="settings" aria-label="সেটিংস">⚙</button></div></header>`; }
+function nav() { const items=[['home','⌂','হোম'],['cash','▤','Cash'],['diary','▣','Diary'],['history','◷','ইতিহাস'],['settings','⚙','সেটিংস']]; return `<nav class="bottom-nav">${items.map(([id,icon,label])=>`<button class="nav-item ${page===id?'active':''}" data-page="${id}"><span>${icon}</span>${label}</button>`).join('')}</nav>`; }
+function home() { const cash=cashTotal(), diary=diaryTotal(), total=cash+diary; return `<header class="home-head"><div class="home-brand"><div class="brand-mark">₹</div><div><div class="brand-name">Cash Diary Counter</div><div class="brand-caption">আপনার প্রতিদিনের টাকার হিসাব</div></div><button class="head-setting" data-page="settings">⚙</button></div><div class="home-date">${dateLabel(selectedDate,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></header><main class="content home-content"><section class="grand-card"><div class="grand-top"><span>GRAND TOTAL</span><span class="live-pill"><i></i> আজকের হিসাব</span></div><div class="grand-amount">${money(total)}</div><div class="grand-equation">Cash Balance <b>${money(cash)}</b><span>+</span> Diary Balance <b>${money(diary)}</b></div><div class="grand-shine"></div></section><div class="section-line"><h2>আমার ব্যালেন্স</h2><span>আজকের</span></div><section class="balance-cards"><button class="balance-tile cash-tile" data-page="cash"><span class="tile-icon">💵</span><span class="tile-label">Cash Counter</span><strong>${money(cash)}</strong><small>নোট ও কয়েন</small><span class="tile-arrow">↗</span></button><button class="balance-tile diary-tile" data-page="diary"><span class="tile-icon">📒</span><span class="tile-label">Diary Calculator</span><strong>${money(diary)}</strong><small>${categories.length}টি ক্যাটাগরি</small><span class="tile-arrow">↗</span></button></section><div class="section-line"><h2>প্রধান মেনু</h2><span>QUICK ACCESS</span></div><section class="menu-grid"><button class="menu-tile" data-page="cash"><span class="menu-icon blue-icon">💵</span><b>Cash Counter</b><small>Note + Coin গুনুন</small></button><button class="menu-tile" data-page="diary"><span class="menu-icon purple-icon">📒</span><b>Diary Calculator</b><small>মাধ্যমের ব্যালেন্স</small></button><button class="menu-tile" data-page="daily"><span class="menu-icon green-icon">🧮</span><b>আজকের হিসাব</b><small>দৈনিক সারাংশ ও খরচ</small></button><button class="menu-tile" data-page="history"><span class="menu-icon gold-icon">🗓️</span><b>হিসাবের ইতিহাস</b><small>আগের দিনের রেকর্ড</small></button></section><div class="daily-note"><span>✦</span><div><b>প্রতিদিনের হিসাব আলাদা থাকবে</b><small>নতুন দিনে আগের দিনের ব্যালেন্স নিজে থেকে যোগ হবে না।</small></div></div></main>${nav()}`; }
+function denominationRows(kind, values) { const data=kind==='notes'?day.notes:day.coins; return values.map(n=>{ const qty=Math.max(0,Number(data[n]||0)); return `<div class="denom-row"><div class="denom-art ${kind==='notes'?'note-art':'coin-art'}">${kind==='notes'?'₹'+n:'₹'+n}</div><div class="denom-info"><b>₹${n}</b><small>${kind==='notes'?'নোট':'কয়েন'}</small></div><div class="stepper"><button data-count="${kind}:${n}:-1" aria-label="কমাও">−</button><span>${qty}</span><button data-count="${kind}:${n}:1" aria-label="বাড়াও">+</button></div><strong class="line-total">${money(n*qty*100)}</strong></div>`; }).join(''); }
+function cashPage() { const nt=totalCounts(day.notes,NOTES), ct=totalCounts(day.coins,COINS); return `${header('Cash Counter','নোট ও কয়েন আলাদা করে গুনুন')}<main class="content"><div class="cash-total-card"><div><small>আজকের Cash Balance</small><strong>${money(nt+ct)}</strong></div><div class="cash-total-icon">💰</div><div class="cash-mini"><span>Notes <b>${money(nt)}</b></span><span>Coins <b>${money(ct)}</b></span></div></div><section class="denom-section"><div class="section-line"><h2>💵 Notes</h2><span>${money(nt)}</span></div>${denominationRows('notes',NOTES)}</section><section class="denom-section"><div class="section-line"><h2>🪙 Coins</h2><span>${money(ct)}</span></div>${denominationRows('coins',COINS)}</section><div class="save-hint">✓ প্রতিটি + / − চাপলে আজকের হিসাব স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div></main>${nav()}`; }
+function diaryPage() { const total=diaryTotal(); return `${header('Diary Calculator','প্রতিটি মাধ্যমে থাকা টাকার হিসাব')}<main class="content"><div class="diary-total-card"><div><small>মোট Diary Balance</small><strong>${money(total)}</strong></div><span>📒</span></div><div class="section-line"><h2>মাধ্যম অনুযায়ী ব্যালেন্স</h2><span>${categories.length} CATEGORIES</span></div><section class="category-list">${categories.map(c=>`<div class="category-row"><div class="category-symbol">${esc(c.icon||'📒')}</div><div class="category-name"><b>${esc(c.name)}</b><small>আজকের ব্যালেন্স</small></div><div class="category-edit"><span>${money(rupees(day.diary?.[c.id]||0))}</span><button data-edit-category="${esc(c.id)}" aria-label="${esc(c.name)} ব্যালেন্স পরিবর্তন">✎</button></div></div>`).join('')}</section><button class="outline-add" id="add-category">＋ নতুন ক্যাটাগরি যোগ করুন</button><p class="small-note">এই ব্যালেন্স শুধু নির্বাচিত দিনের জন্য সংরক্ষিত হবে।</p></main>${nav()}`; }
+function dailyPage() { const total=grandTotal(), spent=expensesTotal(); return `${header('আজকের হিসাব','প্রতিদিনের সম্পূর্ণ হিসাব')}<main class="content"><section class="date-select-card"><label for="date-select">হিসাবের তারিখ</label><input id="date-select" type="date" value="${selectedDate}"></section><section class="daily-summary"><div><small>Cash + Diary (মোট)</small><strong>${money(total)}</strong></div><div class="summary-split"><span>Cash <b>${money(cashTotal())}</b></span><span>Diary <b>${money(diaryTotal())}</b></span></div></section><section class="expense-panel"><div class="section-line"><h2>আজকের খরচ</h2><button class="text-add" id="add-expense">＋ খরচ যোগ</button></div><div id="expense-list">${(day.expenses||[]).length?(day.expenses||[]).map((x,i)=>`<div class="expense-row"><div><b>${esc(x.description)}</b><small>খরচ</small></div><strong>− ${money(x.amountPaise)}</strong><button data-remove-expense="${i}" aria-label="খরচ মুছুন">×</button></div>`).join(''):'<div class="empty-state">এখনও কোনো খরচ যোগ করা হয়নি।</div>'}</div></section><section class="remaining-card"><span>খরচ বাদে অবশিষ্ট</span><strong>${money(total-spent)}</strong><small>Grand Total − মোট খরচ</small></section><button class="primary-button" id="save-daily">✓ আজকের হিসাব সংরক্ষণ করুন</button></main>${nav()}`; }
+function historyPage() { return `${header('হিসাবের ইতিহাস','প্রতিটি দিনের আলাদা সংরক্ষিত হিসাব')}<main class="content"><div id="history-list" class="history-list"><div class="empty-state">ইতিহাস লোড হচ্ছে...</div></div></main>${nav()}`; }
+function settingsPage() { return `${header('সেটিংস','অ্যাপ ও ডেটা ব্যবস্থাপনা')}<main class="content"><section class="settings-card"><div class="settings-icon">📱</div><div><b>Cash Diary Counter</b><small>Version 2.0 · Offline App</small></div></section><section class="settings-group"><h3>ডেটা ব্যাকআপ</h3><p>তোমার দৈনিক হিসাব ও ক্যাটাগরির JSON ব্যাকআপ ফোনে সংরক্ষণ করো।</p><button class="primary-button" id="export-data">↓ ডেটা ব্যাকআপ ডাউনলোড</button></section><section class="settings-group"><h3>অ্যাপ সম্পর্কে</h3><p>এই অ্যাপের হিসাব ফোনের নিজস্ব Offline Database-এ থাকে। ইন্টারনেট ছাড়াই ব্যবহার করা যাবে।</p><div class="settings-line"><span>ডেটা সংরক্ষণ</span><b>এই ডিভাইসে</b></div><div class="settings-line"><span>দৈনিক হিসাব</span><b>আলাদা তারিখ অনুযায়ী</b></div></section><div class="warning-note">মনে রাখবে: অ্যাপ আনইনস্টল বা App Data Clear করলে ফোনে থাকা ডেটা মুছে যেতে পারে। নিয়মিত ব্যাকআপ রাখো।</div></main>${nav()}`; }
+async function render() { if (!day) day=await getDay(selectedDate); categories=await getCategories(); if(page==='home') app.innerHTML=home(); else if(page==='cash') app.innerHTML=cashPage(); else if(page==='diary') app.innerHTML=diaryPage(); else if(page==='daily') app.innerHTML=dailyPage(); else if(page==='history') { app.innerHTML=historyPage(); await renderHistory(); } else app.innerHTML=settingsPage(); }
+async function renderHistory() { const list=await getAllDays(); const el=document.querySelector('#history-list'); if(!el)return; const records=list.filter(d=>{const c=totalCounts(d.notes,NOTES)+totalCounts(d.coins,COINS); const t=c+categories.reduce((s,x)=>s+Math.max(0,Number(d.diary?.[x.id]||0)),0); return t>0||(d.expenses||[]).length;}); el.innerHTML=records.length?records.map(d=>{const cash=totalCounts(d.notes,NOTES)+totalCounts(d.coins,COINS); const diary=categories.reduce((s,x)=>s+Math.max(0,Number(d.diary?.[x.id]||0)),0); const total=cash+diary; const spent=(d.expenses||[]).reduce((s,x)=>s+Number(x.amountPaise||0),0); return `<button class="history-card" data-history-date="${d.date}"><span class="history-calendar">▦</span><span class="history-copy"><b>${dateLabel(d.date,{day:'numeric',month:'long',year:'numeric'})}</b><small>Cash ${money(cash)} · Diary ${money(diary)}</small></span><span class="history-amount"><b>${money(total)}</b><small>খরচ ${money(spent)}</small></span><span class="history-chevron">›</span></button>`;}).join(''):'<div class="empty-state">এখনও কোনো হিসাব সংরক্ষণ করা হয়নি।</div>'; }
+async function switchPage(next) { page=next; if(next==='home') selectedDate=localDate(); day=await getDay(selectedDate); await render(); window.scrollTo(0,0); }
+app.addEventListener('click', async e=>{
+ const pageBtn=e.target.closest('[data-page]'); if(pageBtn){await switchPage(pageBtn.dataset.page);return;}
+ const count=e.target.closest('[data-count]'); if(count){const [kind,n,delta]=count.dataset.count.split(':');const target=kind==='notes'?day.notes:day.coins;target[n]=Math.max(0,Number(target[n]||0)+Number(delta));await persist();await render();return;}
+ const edit=e.target.closest('[data-edit-category]'); if(edit){const cat=categories.find(c=>c.id===edit.dataset.editCategory);const current=Number(day.diary?.[cat.id]||0);const value=prompt(`${cat.name} — আজকের ব্যালেন্স (টাকা)`,(current/100).toFixed(2));if(value===null)return;const amount=Number(value);if(!Number.isFinite(amount)||amount<0){toast('সঠিক টাকার পরিমাণ লিখুন।');return;}day.diary[cat.id]=rupees(amount);await persist();await render();return;}
+ if(e.target.closest('#add-category')){const name=prompt('নতুন ক্যাটাগরির নাম লিখুন:');if(!name)return;try{const item=await addCategory(name);day.diary[item.id]=0;await persist();await render();toast('নতুন ক্যাটাগরি যোগ হয়েছে।');}catch(err){toast(err.message);}return;}
+ if(e.target.closest('#add-expense')){const description=prompt('খরচের বিবরণ লিখুন:');if(!description?.trim())return;const value=prompt('খরচের পরিমাণ লিখুন (₹):');if(value===null)return;const amount=Number(value);if(!Number.isFinite(amount)||amount<=0){toast('সঠিক খরচের পরিমাণ লিখুন।');return;}day.expenses=day.expenses||[];day.expenses.push({description:description.trim(),amountPaise:rupees(amount),createdAt:new Date().toISOString()});await persist();await render();return;}
+ const remove=e.target.closest('[data-remove-expense]');if(remove){day.expenses.splice(Number(remove.dataset.removeExpense),1);await persist();await render();return;}
+ const hist=e.target.closest('[data-history-date]');if(hist){selectedDate=hist.dataset.historyDate;day=await getDay(selectedDate);page='daily';await render();window.scrollTo(0,0);return;}
+ if(e.target.closest('#save-daily')){await persist();toast('এই দিনের হিসাব সংরক্ষণ হয়েছে।');return;}
+ if(e.target.closest('#export-data')){const data=await exportAllData();const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`cash-diary-backup-${localDate()}.json`;a.click();URL.revokeObjectURL(url);toast('ব্যাকআপ ডাউনলোড শুরু হয়েছে।');return;}
 });
-
-const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-})[char]);
-
-const todayISO = () => {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
-};
-
-function renderHomeShell() {
-  $('app').innerHTML = `
-    <header class="topbar">
-      <div class="topbar-row"><div class="brand">💰 Cash Diary Counter</div>
-        <button class="header-icon" onclick="navigate('settings')" aria-label="Settings">⚙</button>
-      </div><div class="date-text" id="todayDate"></div>
-    </header>
-    <main class="container">
-      <section class="total-card"><div class="eyebrow">বর্তমান মোট টাকা (Grand Total)</div>
-        <div class="total-amount" id="grandTotal">${money(0)}</div>
-        <div class="total-note">Cash + সব Diary মাধ্যমের বর্তমান ব্যালেন্স</div>
-      </section>
-      <h3 class="section-heading">আমার টাকার হিসাব</h3>
-      <section class="balance-grid" id="balanceGrid"><div class="balance-card"><div class="balance-name">হিসাব লোড হচ্ছে...</div></div></section>
-      <h3 class="section-heading">প্রধান মেনু</h3>
-      <section class="action-grid">
-        <button class="action-card" onclick="navigate('cash')"><div class="action-icon">💵</div><div class="action-title">Cash Counter</div><div class="action-subtitle">Note + Coin</div></button>
-        <button class="action-card" onclick="navigate('diary')"><div class="action-icon">📒</div><div class="action-title">Diary Calculator</div><div class="action-subtitle">Airtel, Vodafone, Jio, AEPS, UPI</div></button>
-        <button class="action-card" onclick="navigate('daily')"><div class="action-icon">🧮</div><div class="action-title">দৈনিক হিসাব</div><div class="action-subtitle">মোট টাকা, খরচ ও অবশিষ্ট</div></button>
-        <button class="action-card" onclick="navigate('ledger-history')"><div class="action-icon">🗓️</div><div class="action-title">হিসাবের ইতিহাস</div><div class="action-subtitle">দিন অনুযায়ী সংরক্ষিত হিসাব</div></button>
-        <button class="action-card" onclick="navigate('settings')"><div class="action-icon">⚙️</div><div class="action-title">সেটিংস</div><div class="action-subtitle">অ্যাপের সেটিংস</div></button>
-      </section>
-    </main>
-    <nav class="bottom-nav">
-      <button class="nav-btn active" onclick="navigate('home')"><span class="nav-icon">⌂</span>হোম</button>
-      <button class="nav-btn" onclick="navigate('cash')"><span class="nav-icon">💵</span>Cash</button>
-      <button class="nav-btn" onclick="navigate('diary')"><span class="nav-icon">📒</span>Diary</button>
-      <button class="nav-btn" onclick="navigate('ledger-history')"><span class="nav-icon">🕘</span>ইতিহাস</button>
-      <button class="nav-btn" onclick="navigate('settings')"><span class="nav-icon">⚙</span>সেটিং</button>
-    </nav>`;
-  $('todayDate').textContent = new Date().toLocaleDateString('bn-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-}
-
-async function refreshHomeBalances() {
-  const [accounts, totalPaise] = await Promise.all([getAccounts(), getGrandTotalPaise()]);
-  if (!$('grandTotal') || !$('balanceGrid')) return;
-  $('grandTotal').textContent = money(totalPaise);
-  const icons = { cash: '💵', upi: '📱', airtel: '🔴', jio: '🔵', vodafone: '🟣', aeps: '🏦' };
-  $('balanceGrid').innerHTML = accounts.map(account => `
-    <div class="balance-card"><div class="balance-icon">${icons[account.id] || '💳'}</div>
-      <div class="balance-name">${escapeHtml(account.name)}</div><div class="balance-value">${money(account.balancePaise)}</div>
-    </div>`).join('');
-}
-
-function pageShell(title, subtitle, content) {
-  $('app').innerHTML = `<header class="topbar"><div class="topbar-row"><div class="brand">${escapeHtml(title)}</div>
-    <button class="header-icon" onclick="navigate('home')" aria-label="Home">⌂</button></div></header>
-    <main class="container"><p class="page-subtitle">${escapeHtml(subtitle || '')}</p>${content}
-    <button class="primary-btn" style="margin-top:10px" onclick="navigate('home')">← হোমে ফিরে যান</button></main>`;
-}
-
-function updateDailyPreview() {
-  const cash = Math.max(0, Number($('dailyNotes')?.value || 0));
-  const diary = [...document.querySelectorAll('[data-diary-balance]')].reduce((sum, input) => sum + Math.max(0, Number(input.value || 0)), 0);
-  const expenses = [...document.querySelectorAll('[data-expense-amount]')].reduce((sum, input) => sum + Math.max(0, Number(input.value || 0)), 0);
-  const gross = cash + diary;
-  $('dailyGross').textContent = formatLedgerMoney(Math.round(gross * 100));
-  $('dailyExpenseTotal').textContent = formatLedgerMoney(Math.round(expenses * 100));
-  $('dailyRemaining').textContent = formatLedgerMoney(Math.round((gross - expenses) * 100));
-}
-
-function renderExpenseRows() {
-  const mount = $('expenseRows');
-  if (!mount) return;
-  mount.innerHTML = expenseRows.map((row, index) => `<div class="panel" style="padding:10px;display:grid;grid-template-columns:1fr 105px 34px;gap:7px;align-items:center">
-    <input data-expense-description="${index}" maxlength="80" placeholder="খরচের বিবরণ" value="${escapeHtml(row.description)}" style="min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;font:inherit">
-    <input data-expense-amount="${index}" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="টাকা" value="${escapeHtml(row.amount)}" style="min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;font:inherit">
-    <button type="button" data-remove-expense="${index}" aria-label="খরচ বাদ দিন" style="border:0;background:#fee;color:#b42318;border-radius:8px;padding:8px">×</button>
-  </div>`).join('');
-  mount.querySelectorAll('input').forEach(input => input.addEventListener('input', () => {
-    const i = Number(input.dataset.expenseDescription ?? input.dataset.expenseAmount);
-    if (input.dataset.expenseDescription !== undefined) expenseRows[i].description = input.value;
-    else expenseRows[i].amount = input.value;
-    updateDailyPreview();
-  }));
-  mount.querySelectorAll('[data-remove-expense]').forEach(button => button.addEventListener('click', () => {
-    expenseRows.splice(Number(button.dataset.removeExpense), 1); renderExpenseRows(); updateDailyPreview();
-  }));
-}
-
-async function getLiveDailySnapshot(categories) {
-  // Create only missing Diary accounts. Existing accounts, balances and transactions remain untouched.
-  for (const category of categories) {
-    const existingAccount = await getAccount(category.id);
-    if (!existingAccount) {
-      await addAccount({ id: category.id, name: category.name, openingBalance: 0 });
-    }
-  }
-
-  const accounts = await getAccounts();
-  const byId = new Map(accounts.map(account => [account.id, account]));
-  const cashPaise = Number(byId.get('cash')?.balancePaise || 0);
-  const diaryBalances = categories.map(category => {
-    const account = byId.get(category.id);
-    return {
-      categoryId: category.id,
-      categoryName: category.name,
-      amount: Number(account?.balancePaise || 0) / 100
-    };
-  });
-  return { cash: cashPaise / 100, diaryBalances };
-}
-
-function fillDailySnapshot(snapshot) {
-  $('dailyNotes').value = Number(snapshot.cash || 0).toFixed(2);
-  document.querySelectorAll('[data-diary-balance]').forEach(input => {
-    const item = snapshot.diaryBalances.find(balance => balance.categoryId === input.dataset.diaryBalance);
-    input.value = item ? Number(item.amount || 0).toFixed(2) : '0.00';
-  });
-  updateDailyPreview();
-}
-
-async function renderDailyPage() {
-  const categories = await getDiaryCategories();
-  const date = todayISO();
-  const existing = await getDailyRecord(date);
-  const liveSnapshot = await getLiveDailySnapshot(categories);
-  expenseRows = existing?.expenses?.map(item => ({ description: item.description, amount: (item.amountPaise / 100).toFixed(2) })) || [];
-  const oldBalances = new Map((existing?.diaryBalances || []).map(item => [item.categoryId, item.amountPaise / 100]));
-  const cashValue = existing ? existing.cashTotalPaise / 100 : liveSnapshot.cash;
-
-  pageShell('দৈনিক হিসাব', 'আজকের Cash Counter + Diary Calculator-এর বর্তমান ব্যালেন্স থেকে হিসাব তৈরি হবে।', `
-    <section class="panel">
-      <label style="display:block;font-weight:750;margin-bottom:6px">তারিখ</label>
-      <input id="dailyDate" type="date" value="${date}" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font:inherit">
-      <p style="font-size:11px;color:var(--muted);margin-top:6px">আগের দিনের হিসাব আলাদা থাকবে। নতুন দিনের হিসাব সেই দিনের বর্তমান ব্যালেন্স থেকে শুরু হবে।</p>
-    </section>
-    <section class="panel">
-      <h3 style="margin-bottom:8px;color:var(--navy)">💵 Cash Counter-এর মোট</h3>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Note + Coin (Cash Counter-এ সংরক্ষিত মোট ব্যালেন্স)</div>
-      <input id="dailyNotes" type="number" min="0" step="0.01" value="${cashValue.toFixed(2)}" readonly
-        style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font:inherit;background:#f3f6fb;font-weight:800">
-      <input id="dailyCoins" type="hidden" value="0">
-    </section>
-    <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px"><h3 style="color:var(--navy)">📒 Diary Calculator-এর বর্তমান ব্যালেন্স</h3>
-      <button id="addCategory" type="button" style="border:0;background:var(--navy);color:white;border-radius:9px;padding:8px 10px">+ ক্যাটাগরি</button></div>
-      <div id="dailyCategoryRows">${categories.map(category => {
-        const amount = existing
-          ? (oldBalances.get(category.id) ?? 0)
-          : (liveSnapshot.diaryBalances.find(item => item.categoryId === category.id)?.amount ?? 0);
-        return `<label style="display:block;margin-bottom:11px"><span style="display:block;font-size:13px;font-weight:750;margin-bottom:5px">${escapeHtml(category.icon || '📒')} ${escapeHtml(category.name)}</span>
-        <input data-diary-balance="${escapeHtml(category.id)}" type="number" min="0" step="0.01" value="${amount.toFixed(2)}" readonly
-          style="width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;background:#f3f6fb;font-weight:700"></label>`;
-      }).join('')}</div>
-      <p style="font-size:11px;color:var(--muted)">এই ব্যালেন্সগুলো Diary Calculator থেকে স্বয়ংক্রিয়ভাবে এসেছে।</p>
-    </section>
-    <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="color:var(--navy)">আজকের খরচ</h3><button id="addExpense" type="button" style="border:0;background:#fee;color:#b42318;border-radius:9px;padding:8px 10px">+ খরচ যোগ</button></div><div id="expenseRows"></div></section>
-    <section class="panel" style="background:#101820;color:white;border-color:#101820">
-      <div style="display:flex;justify-content:space-between;padding:7px 0"><span>Cash + Diary</span><strong id="dailyGross">₹0.00</strong></div>
-      <div style="display:flex;justify-content:space-between;padding:7px 0;color:#ff9999"><span>মোট খরচ</span><strong id="dailyExpenseTotal">₹0.00</strong></div>
-      <div style="border-top:1px solid #ffffff40;margin-top:7px;padding-top:13px;display:flex;justify-content:space-between;font-size:18px;color:#9ef0b2"><strong>অবশিষ্ট টাকা</strong><strong id="dailyRemaining">₹0.00</strong></div>
-    </section>
-    <p id="dailyMessage" role="status" style="font-size:13px;margin:8px 0"></p>
-    <button id="saveDaily" class="primary-btn" type="button">✓ আজকের হিসাব সংরক্ষণ করুন</button>`);
-
-  renderExpenseRows();
-  $('addExpense').addEventListener('click', () => { expenseRows.push({ description: '', amount: '' }); renderExpenseRows(); });
-  $('addCategory').addEventListener('click', async () => {
-    const name = prompt('নতুন ক্যাটাগরির নাম লিখুন (যেমন: নতুন Wallet):');
-    if (!name) return;
-    try { await addDiaryCategory(name); await renderDailyPage(); }
-    catch (error) { alert(error.message || 'ক্যাটাগরি যোগ করা যায়নি।'); }
-  });
-
-  $('dailyDate').addEventListener('change', async () => {
-    const chosen = $('dailyDate').value;
-    if (!chosen) return;
-    const record = await getDailyRecord(chosen);
-    if (record) {
-      $('dailyNotes').value = (record.cashTotalPaise / 100).toFixed(2);
-      const balances = new Map(record.diaryBalances.map(item => [item.categoryId, item.amountPaise / 100]));
-      document.querySelectorAll('[data-diary-balance]').forEach(input => input.value = (balances.get(input.dataset.diaryBalance) ?? 0).toFixed(2));
-      expenseRows = record.expenses.map(item => ({ description: item.description, amount: (item.amountPaise / 100).toFixed(2) }));
-    } else if (chosen === todayISO()) {
-      fillDailySnapshot(liveSnapshot);
-      expenseRows = [];
-    } else {
-      $('dailyNotes').value = '0.00';
-      document.querySelectorAll('[data-diary-balance]').forEach(input => input.value = '0.00');
-      expenseRows = [];
-    }
-    renderExpenseRows();
-    updateDailyPreview();
-  });
-
-  $('saveDaily').addEventListener('click', async () => {
-    const message = $('dailyMessage'); const button = $('saveDaily');
-    const diaryBalances = [...document.querySelectorAll('[data-diary-balance]')].map(input => ({
-      categoryId: input.dataset.diaryBalance,
-      categoryName: input.closest('label').querySelector('span').textContent.replace(/^\S+\s*/, '').trim(),
-      amount: Number(input.value || 0)
-    }));
-    const expenses = expenseRows.filter(row => row.description.trim() || row.amount.trim()).map(row => ({ description: row.description, amount: Number(row.amount) }));
-    try {
-      button.disabled = true; button.textContent = 'সংরক্ষণ হচ্ছে...'; message.textContent = '';
-      const record = await saveDailyRecord({
-        date: $('dailyDate').value,
-        notes: Number($('dailyNotes').value || 0),
-        coins: 0,
-        diaryBalances,
-        expenses
-      });
-      message.style.color = 'var(--green)';
-      message.textContent = `সংরক্ষিত! আজকের মোট ${formatLedgerMoney(record.grossPaise)}, খরচ ${formatLedgerMoney(record.expenseTotalPaise)}, অবশিষ্ট ${formatLedgerMoney(record.remainingPaise)}।`;
-    } catch (error) {
-      message.style.color = 'var(--red)';
-      message.textContent = error.message || 'হিসাব সংরক্ষণ করা যায়নি।';
-    } finally {
-      button.disabled = false;
-      button.textContent = '✓ আজকের হিসাব সংরক্ষণ করুন';
-    }
-  });
-  updateDailyPreview();
-}
-
-async function renderLedgerHistory() {
-  const records = await getDailyRecords();
-  pageShell('হিসাবের ইতিহাস', 'প্রতিদিনের মোট, খরচ ও অবশিষ্ট টাকার রেকর্ড।', records.length ? records.map(record => `
-    <section class="panel"><div style="font-weight:850;color:var(--navy);margin-bottom:9px">${new Date(`${record.date}T00:00:00`).toLocaleDateString('bn-IN',{day:'numeric',month:'long',year:'numeric'})}</div>
-    <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Cash (Note + Coin)</span><strong>${formatLedgerMoney(record.cashTotalPaise)}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Diary মোট</span><strong>${formatLedgerMoney(record.diaryTotalPaise)}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:4px 0"><span>সর্বমোট</span><strong>${formatLedgerMoney(record.grossPaise)}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:4px 0;color:var(--red)"><span>খরচ</span><strong>− ${formatLedgerMoney(record.expenseTotalPaise)}</strong></div>
-    <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:9px;margin-top:5px;color:var(--green)"><strong>অবশিষ্ট</strong><strong>${formatLedgerMoney(record.remainingPaise)}</strong></div>
-    <button type="button" data-edit-date="${record.date}" style="margin-top:10px;width:100%;padding:9px;border:1px solid var(--border);border-radius:9px;background:#f3f6fb;color:var(--navy);font-weight:700">এই দিনের হিসাব দেখুন / সম্পাদনা</button></section>`).join('') : '<section class="panel" style="text-align:center;color:var(--muted)">এখনও কোনো দৈনিক হিসাব সংরক্ষণ করা হয়নি।</section>');
-  document.querySelectorAll('[data-edit-date]').forEach(button => button.addEventListener('click', () => {
-    navigate('daily'); setTimeout(() => { if ($('dailyDate')) { $('dailyDate').value = button.dataset.editDate; $('dailyDate').dispatchEvent(new Event('change')); } }, 100);
-  }));
-}
-
-async function renderPage(page) {
-  currentPage = page;
-  if (page === 'home') {
-    renderHomeShell();
-    try { await refreshHomeBalances(); }
-    catch (error) { if ($('balanceGrid')) $('balanceGrid').innerHTML = `<p role="alert">${escapeHtml(error.message || 'হিসাব লোড করা যায়নি।')}</p>`; }
-    return;
-  }
-  if (page === 'cash') {
-    pageShell('Cash Counter', 'নোট ও কয়েন আলাদা করে গুনুন।', '<div id="cashCounterMount"></div>');
-    try { await renderCashCounter($('cashCounterMount')); }
-    catch (error) { $('cashCounterMount').innerHTML = `<section class="panel" role="alert">${escapeHtml(error.message || 'Cash Counter খোলা যায়নি।')}</section>`; }
-    return;
-  }
-  if (page === 'diary') {
-    pageShell('Diary Calculator', 'বিভিন্ন মাধ্যমে থাকা টাকার হিসাব।', '<div id="diaryCalculatorMount"></div>');
-    try { await renderDiaryCalculator($('diaryCalculatorMount')); }
-    catch (error) { $('diaryCalculatorMount').innerHTML = `<section class="panel" role="alert">${escapeHtml(error.message || 'Diary Calculator খোলা যায়নি।')}</section>`; }
-    return;
-  }
-  if (page === 'daily') { try { await renderDailyPage(); } catch (error) { pageShell('দৈনিক হিসাব', error.message, ''); } return; }
-  if (page === 'ledger-history') { try { await renderLedgerHistory(); } catch (error) { pageShell('হিসাবের ইতিহাস', error.message, ''); } return; }
-  if (page === 'settings') { pageShell('সেটিং', 'অ্যাপের সেটিংস', '<section class="panel">সেটিংসের অংশ পরবর্তী ধাপে তৈরি করা হবে।</section>'); return; }
-  pageShell('পৃষ্ঠা', '', '<section class="panel">এই অংশটি পরবর্তী ধাপে তৈরি করা হবে।</section>');
-}
-
-window.navigate = (page) => { renderPage(page); };
-
-async function startApp() {
-  try { await openDatabase(); await renderPage('home'); }
-  catch (error) {
-    $('app').innerHTML = `<main class="container"><section class="panel" role="alert"><h2 class="page-title">অ্যাপ চালু করা যায়নি</h2><p class="page-subtitle">${escapeHtml(error.message || 'Database খুলতে সমস্যা হয়েছে।')}</p><button class="primary-btn" onclick="location.reload()">আবার চেষ্টা করুন</button></section></main>`;
-  }
-}
-
-startApp();
+app.addEventListener('change',async e=>{if(e.target.id==='date-select'){selectedDate=e.target.value||localDate();day=await getDay(selectedDate);await render();}});
+async function start(){try{await openDatabase();day=await getDay(selectedDate);await render();}catch(error){app.innerHTML=`<main class="content"><section class="error-card"><h2>অ্যাপ চালু করা যায়নি</h2><p>${esc(error.message)}</p><button class="primary-button" onclick="location.reload()">আবার চেষ্টা করুন</button></section></main>`;}}
+start();
