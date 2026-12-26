@@ -88,3 +88,30 @@ html,body{min-height:100%;margin:0}
 .cash-grand-total{margin-bottom:0;}
 @media(max-height:780px){#app:has(.cash-screen) .page-head{padding-top:6px;padding-bottom:7px}.cash-toolbar{height:27px;flex-basis:27px}.cash-actions button{height:23px;padding:0 9px}.cash-workspace{grid-template-rows:minmax(0,1.18fr) minmax(0,.82fr)}.coin-art-large{width:clamp(23px,4.5vh,35px);height:clamp(23px,4.5vh,35px)}}
 @media(max-width:370px){.cash-actions{gap:3px}.cash-actions button{padding:0 7px;font-size:9px}.denom-row{grid-template-columns:minmax(42px,.9fr) minmax(35px,.48fr) minmax(91px,1fr) minmax(62px,.75fr)}}
+
+/* V4 refinement: matched navy headers and tighter coin panel */
+.cash-notes-panel .cash-panel-title,.cash-coins-panel .cash-panel-title{height:27px;flex:0 0 27px;background:#12345e;color:#fff;border-radius:7px;margin:0 0 3px;padding:0 9px;}
+.cash-notes-panel .cash-panel-title b,.cash-coins-panel .cash-panel-title b{color:#e0eaf7;}
+.cash-panel-title>span{display:flex;align-items:center;gap:6px;}
+.panel-icon{width:17px;height:17px;border-radius:5px;display:inline-grid;place-items:center;background:#ffffff20;color:#ffe08a;font-size:13px;font-weight:900;}
+.cash-notes-panel .denom-art{cursor:default;pointer-events:none;}
+.cash-coins-panel{padding:4px 6px;}
+.cash-coins-panel .coin-title{margin-bottom:2px;}
+.cash-coins-panel .coin-grid{padding:0;}
+.cash-coins-panel .coin-cell{padding:0 2px;gap:1px;justify-content:space-evenly;}
+.cash-coins-panel .coin-art-large{width:clamp(23px,4.5vh,36px);height:clamp(23px,4.5vh,36px);flex:0 0 auto;}
+.cash-coins-panel .coin-cell>b{font-size:10px;line-height:1.1;}
+.cash-coins-panel .coin-qty{height:21px;max-height:21px;}
+.cash-coins-panel .coin-line-total{padding:2px 0;font-size:9px;}
+.cash-coins-panel .subtotal-row{height:25px;flex-basis:25px;margin-top:2px;padding:0 8px;font-size:10px;}
+.cash-coins-panel .subtotal-row strong{font-size:12px;}
+.cash-notes-panel .subtotal-row{height:27px;flex-basis:27px;}
+
+/* V5: premium illustrated currency PNG assets */
+.denom-art{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;}
+.denom-art img{display:block;width:100%;height:100%;max-height:34px;object-fit:contain;pointer-events:none;}
+.cash-notes-panel .denom-art{height:100%;max-height:36px;}
+.coin-art-large{padding:0!important;overflow:hidden;background:transparent!important;border:0!important;box-shadow:none!important;}
+.coin-art-large:before,.coin-art-large:after{display:none!important;}
+.coin-art-large img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;}
+.cash-coins-panel .coin-art-large{width:clamp(27px,5vh,40px);height:clamp(27px,5vh,40px);}
