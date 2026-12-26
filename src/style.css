@@ -67,3 +67,24 @@ html,body{min-height:100%;margin:0}
 .coin-art-large:before{content:"";position:absolute;inset:5px;border:1px dotted #94752f;border-radius:50%}
 .coin-art-large:after{content:"✦";position:absolute;bottom:4px;font-size:6px;color:#8d6d2a}
 @media(max-height:780px){#app:has(.cash-screen) .page-head{padding-top:calc(7px + env(safe-area-inset-top,0px));padding-bottom:8px}.cash-screen{gap:4px}.cash-toolbar{height:20px;flex-basis:20px}.cash-workspace{gap:5px}.denom-row{gap:4px}.denom-art{max-height:30px}.cash-grand-total{min-height:47px}}
+
+/* Cash Counter final compact controls and coin-image tap interaction */
+#app:has(.cash-screen){padding-top:env(safe-area-inset-top,0px);}
+#app:has(.cash-screen) .page-head{padding-top:8px;padding-bottom:9px;}
+.cash-toolbar{height:31px;flex-basis:31px;}
+.cash-actions{display:flex;align-items:center;gap:5px;}
+.cash-actions button{height:25px;min-width:0;padding:0 11px;border-radius:7px;font-size:10px;font-weight:850;}
+.clear-cash{border:1px solid #efcaca;background:#fff0f0;color:#b33b3b;}
+.view-entries{border:1px solid #1c4c80;background:#1c4c80;color:#fff;}
+.save-cash{border:1px solid #0d6b48;background:#0d6b48;color:#fff;}
+.cash-workspace{grid-template-rows:minmax(0,1.18fr) minmax(0,.82fr);}
+.denom-art{border:1px solid #aab9ae;cursor:pointer;}
+.stepper .minus-count{background:#ffeded;color:#c43e3e;}
+.stepper .plus-count{background:#e8f7ed;color:#14834d;}
+.coin-art-large{border:2px solid #b8a05f;cursor:pointer;touch-action:manipulation;}
+.coin-art-large:active,.denom-art:active{transform:scale(.96);}
+.coin-cell{justify-content:space-evenly;}
+.coin-actions{display:none!important;}
+.cash-grand-total{margin-bottom:0;}
+@media(max-height:780px){#app:has(.cash-screen) .page-head{padding-top:6px;padding-bottom:7px}.cash-toolbar{height:27px;flex-basis:27px}.cash-actions button{height:23px;padding:0 9px}.cash-workspace{grid-template-rows:minmax(0,1.18fr) minmax(0,.82fr)}.coin-art-large{width:clamp(23px,4.5vh,35px);height:clamp(23px,4.5vh,35px)}}
+@media(max-width:370px){.cash-actions{gap:3px}.cash-actions button{padding:0 7px;font-size:9px}.denom-row{grid-template-columns:minmax(42px,.9fr) minmax(35px,.48fr) minmax(91px,1fr) minmax(62px,.75fr)}}
