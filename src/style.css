@@ -195,3 +195,100 @@ html,body{min-height:100%;margin:0}
   width: 88%;
   padding: 2px 0;
 }
+
+/* Premium V4 typography and equal-height note controls */
+.cash-notes-panel .denom-row {
+  grid-template-columns: minmax(48px, 1fr) minmax(76px, 1.15fr) minmax(112px, 1.55fr) minmax(82px, 1.15fr);
+  align-items: stretch;
+  gap: 6px;
+  padding: 5px 6px;
+}
+.cash-notes-panel .denom-art,
+.cash-notes-panel .denom-value,
+.cash-notes-panel .stepper,
+.cash-notes-panel .line-total {
+  min-height: 42px;
+  height: 42px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cash-notes-panel .denom-art {
+  width: 100%;
+  max-height: none;
+  font-size: 16px;
+}
+.cash-notes-panel .art-rupee {
+  font-size: 15px;
+  font-weight: 950;
+}
+.cash-notes-panel .denom-value {
+  background: #f0f5fc;
+  border: 1px solid #dce6f3;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 950;
+  color: #102f58;
+  padding: 0 3px;
+}
+.cash-notes-panel .stepper {
+  padding: 3px;
+  gap: 4px;
+  border-radius: 8px;
+}
+.cash-notes-panel .stepper button {
+  width: 29px;
+  height: 32px;
+  flex-basis: 29px;
+  font-size: 21px;
+}
+.cash-notes-panel .stepper .qty-input {
+  height: 32px;
+  min-height: 32px;
+  font-size: 16px !important;
+  font-weight: 900;
+}
+.cash-notes-panel .line-total {
+  background: #e8f7eb;
+  border: 1px solid #ccebd3;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+  padding: 0 3px;
+  color: #075b2d;
+}
+.cash-coins-panel .coin-art-large {
+  width: clamp(34px, 5.3vh, 42px);
+  height: clamp(34px, 5.3vh, 42px);
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 13px;
+  font-weight: 950;
+}
+.cash-coins-panel .coin-cell>b {
+  font-size: 13px;
+  line-height: 1.15;
+  font-weight: 950;
+}
+.cash-coins-panel .coin-qty {
+  font-size: 15px !important;
+  font-weight: 900;
+  height: 23px;
+  min-height: 23px;
+}
+.cash-coins-panel .coin-line-total {
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.cash-notes-panel .subtotal-row,
+.cash-coins-panel .subtotal-row {
+  font-size: 12px;
+}
+.cash-notes-panel .subtotal-row strong,
+.cash-coins-panel .subtotal-row strong {
+  font-size: 14px;
+  font-weight: 950;
+}
