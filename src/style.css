@@ -289,3 +289,88 @@ html,body{min-height:100%;margin:0}
   .cash-notes-panel .stepper .qty-input { height: 36px; min-height: 36px; font-size: 16px !important; }
   .cash-notes-panel .line-total { font-size: 13px; }
 }
+
+
+/* Final reference-matched slim banknote rows */
+.cash-notes-panel .denom-row {
+  grid-template-columns: minmax(82px, 1.18fr) minmax(54px, .78fr) minmax(112px, 1.45fr) minmax(70px, .92fr);
+  gap: 6px;
+  padding: 2px 4px;
+  margin: 1px 0;
+  min-height: 0;
+  align-items: center;
+}
+.cash-notes-panel .denom-art {
+  width: 100%;
+  height: 42px;
+  max-height: 42px;
+  min-height: 42px;
+  aspect-ratio: 2.15 / 1;
+  border-radius: 4px;
+}
+.cash-notes-panel .art-rupee {
+  font-size: 14px;
+  padding: 2px 6px;
+}
+.cash-notes-panel .denom-value {
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 950;
+  text-align: center;
+}
+.cash-notes-panel .stepper {
+  height: 38px;
+  min-height: 38px;
+  padding: 2px;
+  gap: 3px;
+  border-radius: 7px;
+}
+.cash-notes-panel .stepper button {
+  flex: 0 0 23px;
+  width: 23px;
+  height: 30px;
+  min-height: 30px;
+  font-size: 19px;
+}
+.cash-notes-panel .stepper .qty-input {
+  height: 30px;
+  min-height: 30px;
+  font-size: 16px !important;
+  padding: 0 2px;
+}
+.cash-notes-panel .line-total {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 3px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 950;
+}
+@media(max-width:420px) {
+  .cash-notes-panel .denom-row {
+    grid-template-columns: minmax(76px, 1.12fr) minmax(50px, .76fr) minmax(104px, 1.4fr) minmax(66px, .9fr);
+    gap: 4px;
+    padding: 2px 3px;
+  }
+  .cash-notes-panel .denom-art {
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+  }
+  .cash-notes-panel .denom-value { font-size: 14px; }
+  .cash-notes-panel .stepper { height: 36px; min-height: 36px; gap: 2px; }
+  .cash-notes-panel .stepper button { flex-basis: 21px; width: 21px; height: 28px; min-height: 28px; }
+  .cash-notes-panel .stepper .qty-input { height: 28px; min-height: 28px; font-size: 15px !important; }
+  .cash-notes-panel .line-total { height: 36px; min-height: 36px; font-size: 12px; }
+}
+@media(max-width:370px) {
+  .cash-notes-panel .denom-row {
+    grid-template-columns: minmax(68px, 1.05fr) minmax(47px, .72fr) minmax(96px, 1.35fr) minmax(62px, .88fr);
+    gap: 3px;
+  }
+  .cash-notes-panel .denom-value { font-size: 13px; }
+  .cash-notes-panel .line-total { font-size: 11px; }
+}
