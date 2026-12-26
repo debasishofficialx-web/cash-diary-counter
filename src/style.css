@@ -45,3 +45,25 @@
 #app:has(.cash-screen) .bottom-nav{display:none}
 @media(max-height:720px){.cash-screen{gap:3px;padding-top:3px}.cash-workspace{gap:4px}.cash-panel-title{height:20px;flex-basis:20px}.denom-row{gap:3px;padding:1px 3px}.stepper button{height:21px;width:22px;flex-basis:22px}.stepper .qty-input{height:21px}.subtotal-row{height:25px;flex-basis:25px}.coin-actions button{height:19px}.cash-grand-total{min-height:44px}.cash-save-row{height:16px;flex-basis:16px}}
 @media(max-width:370px){.denom-row{grid-template-columns:minmax(45px,.9fr) minmax(33px,.45fr) minmax(90px,1fr) minmax(65px,.75fr);gap:3px}.denom-value{font-size:10px}.line-total{font-size:9px;padding:5px 2px}.cash-panel-title{font-size:10px}.subtotal-row{font-size:9px}.subtotal-row strong{font-size:12px}}
+/* Final polish: Android safe-area, Latin quantity entry, denomination-specific currency artwork */
+html,body{min-height:100%;margin:0}
+@supports(height:100dvh){#app:has(.cash-screen){height:100dvh;min-height:100dvh}}
+#app:has(.cash-screen) .page-head{padding-top:calc(10px + env(safe-area-inset-top,0px));}
+#app:has(.cash-screen) .cash-screen{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));}
+.qty-input{font-family:Arial,Roboto,sans-serif!important;font-variant-numeric:lining-nums!important;font-feature-settings:"lnum" 1!important;direction:ltr;unicode-bidi:isolate;ime-mode:disabled}
+.stepper .qty-input,.coin-qty{font-family:Arial,Roboto,sans-serif!important;font-size:13px!important;letter-spacing:.2px}
+.stepper button,.coin-actions button{font-family:Arial,Roboto,sans-serif!important;font-variant-numeric:lining-nums}
+.note-art{background:linear-gradient(115deg,#dce3d8,#f4f0d8 35%,#d1d9d0 70%,#e8e7d5);border:1px solid #9eac9d;box-shadow:inset 0 0 0 2px #ffffff88,inset 0 0 9px #4c665522}
+.note-art-500{background:linear-gradient(110deg,#c6c9bd,#e5e2d2 38%,#aeb6a9 72%,#d7d6c8)}
+.note-art-200{background:linear-gradient(110deg,#f2d28b,#fff0bd 38%,#e8c66d 72%,#f4dda0)}
+.note-art-100{background:linear-gradient(110deg,#b9b1d4,#e6dff1 38%,#a99cc9 72%,#d7cce7)}
+.note-art-50{background:linear-gradient(110deg,#a8d7dc,#d9f0ee 38%,#83c6d2 72%,#c5e7e6)}
+.note-art-20{background:linear-gradient(110deg,#cbd49a,#edf0c2 38%,#a8bb70 72%,#dce4ae)}
+.note-art-10{background:linear-gradient(110deg,#b77d5a,#e3b08b 38%,#a9684d 72%,#d69b75)}
+.note-art:before{inset:3px;border:1px solid #ffffffbd;border-radius:2px}
+.note-art:after{inset:4px 38%;border:1px solid #ffffff90;border-radius:50%;background:radial-gradient(circle,#ffffff44 0 28%,transparent 30%)}
+.art-rupee{padding:2px 5px;border:1px solid #ffffffa8;border-radius:3px;background:#ffffff45;color:#1b3e35;text-shadow:0 1px #ffffffb0;font-size:10px}
+.coin-art-large{position:relative;background:radial-gradient(circle at 32% 28%,#fff9d7 0,#f2dc8c 36%,#c59d3e 72%,#8e6d27 100%);border:2px solid #c9a64d;box-shadow:inset 0 0 0 2px #fff9,inset 0 0 0 4px #d5b75f,0 1px 2px #6d5a2425;color:#5a451a}
+.coin-art-large:before{content:"";position:absolute;inset:5px;border:1px dotted #94752f;border-radius:50%}
+.coin-art-large:after{content:"✦";position:absolute;bottom:4px;font-size:6px;color:#8d6d2a}
+@media(max-height:780px){#app:has(.cash-screen) .page-head{padding-top:calc(7px + env(safe-area-inset-top,0px));padding-bottom:8px}.cash-screen{gap:4px}.cash-toolbar{height:20px;flex-basis:20px}.cash-workspace{gap:5px}.denom-row{gap:4px}.denom-art{max-height:30px}.cash-grand-total{min-height:47px}}
