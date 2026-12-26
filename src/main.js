@@ -30,13 +30,17 @@ function denominationRows(kind, values) {
  const data=kind==='notes'?day.notes:day.coins;
  return values.map(n=>{
   const qty=Math.max(0,Number(data[n]||0));
+  const controls = kind==='notes'
+   ? `<div class="stepper">
+       <button class="minus-count" data-count="notes:${n}:-1" aria-label="₹${n} কমাও">−</button>
+       <input class="qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="notes:${n}" aria-label="₹${n} নোটের সংখ্যা">
+       <button class="plus-count" data-count="notes:${n}:1" aria-label="₹${n} বাড়াও">+</button>
+      </div>`
+   : `<input class="qty-input coin-qty" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="coins:${n}" aria-label="₹${n} কয়েনের সংখ্যা">`;
   return `<div class="denom-row ${kind==='notes'?'note-row':'coin-row'}">
+   ${kind==='notes'?`<div class="note-3d" aria-hidden="true"><span>₹${n}</span><small>INDIA</small></div>`:`<div class="coin-3d" aria-hidden="true"><span>₹</span><b>${n}</b></div>`}
    <b class="denom-value">₹${n}</b>
-   <div class="stepper">
-    <button class="minus-count" data-count="${kind}:${n}:-1" aria-label="কমাও">−</button>
-    <input class="qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="${kind}:${n}" aria-label="₹${n} এর সংখ্যা">
-    <button class="plus-count" data-count="${kind}:${n}:1" aria-label="বাড়াও">+</button>
-   </div>
+   ${controls}
    <strong class="line-total">${money(n*qty*100)}</strong>
   </div>`;
  }).join('');
@@ -56,7 +60,7 @@ function cashPage() {
    </div>
    <div class="cash-coins-panel">
     <div class="cash-panel-title coin-title"><span><span class="panel-icon">🪙</span> কয়েন (Coins)</span><b id="coins-total">${money(ct)}</b></div>
-    <div class="coin-grid">${COINS.map(n=>{const qty=Math.max(0,Number(day.coins[n]||0));return `<div class="coin-cell"><span class="coin-symbol" aria-hidden="true">🪙</span><b>₹${n}</b><input class="coin-qty qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="coins:${n}" aria-label="₹${n} কয়েনের সংখ্যা"><strong class="coin-line-total">${money(n*qty*100)}</strong></div>`;}).join('')}</div>
+    <div class="coin-grid">${COINS.map(n=>{const qty=Math.max(0,Number(day.coins[n]||0));return `<div class="coin-cell"><span class="coin-symbol" aria-hidden="true"><span>₹</span><b>${n}</b></span><b class="coin-denom">₹${n}</b><input class="coin-qty qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="coins:${n}" aria-label="₹${n} কয়েনের সংখ্যা"><strong class="coin-line-total">${money(n*qty*100)}</strong></div>`;}).join('')}</div>
     <div class="subtotal-row"><span>কয়েনের মোট (Total Coins)</span><strong id="coins-subtotal">${money(ct)}</strong></div>
    </div>
   </section>
