@@ -151,3 +151,47 @@ html,body{min-height:100%;margin:0}
   padding: 2px 0;
   line-height: 1.15;
 }
+
+/* Final screenshot-led balance: larger note artwork, compact coin cells */
+.cash-workspace {
+  grid-template-rows: minmax(0, 1.32fr) minmax(0, .68fr) !important;
+}
+.cash-notes-panel .denom-art {
+  max-height: 42px;
+  min-height: 38px;
+}
+.cash-notes-panel .note-art:after,
+.cash-notes-panel .note-art i {
+  display: none !important;
+  content: none !important;
+}
+.cash-notes-panel .note-art:before {
+  inset: 3px;
+  border-radius: 2px;
+}
+.cash-notes-panel .art-rupee {
+  border-radius: 3px;
+}
+.cash-coins-panel .coin-cell {
+  justify-content: center !important;
+  gap: 9px !important;
+  padding: 2px 2px !important;
+}
+.cash-coins-panel .coin-art-large {
+  width: 27px;
+  height: 27px;
+  min-width: 27px;
+  min-height: 27px;
+}
+.cash-coins-panel .coin-cell>b {
+  margin-top: 1px;
+}
+.cash-coins-panel .coin-qty {
+  width: 88%;
+  height: 22px;
+  min-height: 22px;
+}
+.cash-coins-panel .coin-line-total {
+  width: 88%;
+  padding: 2px 0;
+}
