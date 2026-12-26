@@ -292,3 +292,75 @@ html,body{min-height:100%;margin:0}
   font-size: 14px;
   font-weight: 950;
 }
+
+/* Correction: keep exactly three note tiles; denomination is text, not a tile */
+.cash-notes-panel .denom-row {
+  grid-template-columns: minmax(118px,1.1fr) minmax(76px,.65fr) minmax(165px,1.3fr) minmax(130px,1fr) !important;
+  gap: 8px !important;
+  padding: 4px 6px !important;
+  align-items: center !important;
+}
+.cash-notes-panel .denom-art {
+  height: 76px !important;
+  min-height: 76px !important;
+  max-height: 76px !important;
+  width: 100% !important;
+  font-size: 19px !important;
+  border-radius: 8px !important;
+}
+.cash-notes-panel .art-rupee {
+  font-size: 19px !important;
+}
+.cash-notes-panel .denom-value {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-size: 18px !important;
+  font-weight: 950 !important;
+  white-space: nowrap !important;
+  color: #102f58 !important;
+  text-align: center !important;
+}
+.cash-notes-panel .stepper,
+.cash-notes-panel .line-total {
+  height: 76px !important;
+  min-height: 76px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.cash-notes-panel .stepper {
+  padding: 5px !important;
+  gap: 6px !important;
+}
+.cash-notes-panel .stepper button {
+  width: 34px !important;
+  height: 42px !important;
+  flex-basis: 34px !important;
+  font-size: 24px !important;
+}
+.cash-notes-panel .stepper .qty-input {
+  height: 42px !important;
+  min-height: 42px !important;
+  font-size: 19px !important;
+}
+.cash-notes-panel .line-total {
+  font-size: 17px !important;
+  font-weight: 950 !important;
+  text-align: center !important;
+  padding: 0 5px !important;
+}
+@media(max-width:370px) {
+  .cash-notes-panel .denom-row {
+    grid-template-columns: minmax(83px,1fr) minmax(56px,.7fr) minmax(112px,1.35fr) minmax(90px,1fr) !important;
+    gap: 4px !important;
+  }
+  .cash-notes-panel .denom-value { font-size: 14px !important; }
+  .cash-notes-panel .denom-art { height: 62px !important; min-height:62px !important; max-height:62px !important; }
+  .cash-notes-panel .stepper,.cash-notes-panel .line-total { height:62px !important; min-height:62px !important; }
+}
