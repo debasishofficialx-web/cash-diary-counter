@@ -374,3 +374,65 @@ html,body{min-height:100%;margin:0}
   .cash-notes-panel .denom-value { font-size: 13px; }
   .cash-notes-panel .line-total { font-size: 11px; }
 }
+
+
+/* Coins restored to the earlier, roomier card proportions.
+   Notes styles are intentionally untouched. */
+.cash-coins-panel .coin-grid {
+  padding: 2px 0 1px;
+}
+.cash-coins-panel .coin-cell {
+  justify-content: space-evenly !important;
+  gap: 5px !important;
+  padding: 5px 3px !important;
+}
+.cash-coins-panel .coin-art-large {
+  width: clamp(42px, 7vh, 54px) !important;
+  height: clamp(42px, 7vh, 54px) !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  font-size: 14px !important;
+  flex: 0 0 auto !important;
+}
+.cash-coins-panel .coin-art-large:before {
+  inset: 5px !important;
+}
+.cash-coins-panel .coin-art-large:after {
+  display: block !important;
+  font-size: 7px !important;
+  bottom: 5px !important;
+}
+.cash-coins-panel .coin-cell > b {
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  font-weight: 900 !important;
+}
+.cash-coins-panel .coin-qty {
+  width: 90% !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+.cash-coins-panel .coin-line-total {
+  width: 90% !important;
+  padding: 5px 0 !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  font-weight: 850 !important;
+}
+@media (max-height: 780px) {
+  .cash-coins-panel .coin-art-large {
+    width: clamp(40px, 6.4vh, 49px) !important;
+    height: clamp(40px, 6.4vh, 49px) !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+  }
+  .cash-coins-panel .coin-cell { gap: 4px !important; }
+  .cash-coins-panel .coin-qty {
+    height: 31px !important;
+    min-height: 31px !important;
+    max-height: 31px !important;
+  }
+}
