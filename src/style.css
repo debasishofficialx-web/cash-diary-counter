@@ -196,171 +196,96 @@ html,body{min-height:100%;margin:0}
   padding: 2px 0;
 }
 
-/* Premium V4 typography and equal-height note controls */
+/* Clean note-row layout: note artwork + denomination text + quantity + amount */
 .cash-notes-panel .denom-row {
-  grid-template-columns: minmax(48px, 1fr) minmax(76px, 1.15fr) minmax(112px, 1.55fr) minmax(82px, 1.15fr);
-  align-items: stretch;
-  gap: 6px;
-  padding: 5px 6px;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, .78fr) minmax(0, 1.45fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 7px;
+  padding: 3px 5px;
+  min-width: 0;
 }
-.cash-notes-panel .denom-art,
-.cash-notes-panel .denom-value,
-.cash-notes-panel .stepper,
+.cash-notes-panel .denom-art {
+  width: 100%;
+  height: 58px;
+  min-height: 58px;
+  max-height: 58px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.cash-notes-panel .art-rupee {
+  font-size: 17px;
+  font-weight: 950;
+  padding: 3px 6px;
+}
+.cash-notes-panel .denom-value {
+  display: block;
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.15;
+  font-weight: 950;
+  color: #102c52;
+  white-space: nowrap;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.cash-notes-panel .stepper {
+  width: 100%;
+  min-width: 0;
+  height: 58px;
+  min-height: 58px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 4px;
+}
+.cash-notes-panel .stepper button {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 40px;
+  min-height: 40px;
+  font-size: 22px;
+}
+.cash-notes-panel .stepper .qty-input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  font-size: 18px !important;
+  font-weight: 900;
+}
 .cash-notes-panel .line-total {
-  min-height: 42px;
-  height: 42px;
+  width: 100%;
+  min-width: 0;
+  height: 58px;
+  min-height: 58px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.cash-notes-panel .denom-art {
-  width: 100%;
-  max-height: none;
+  padding: 0 4px;
+  border-radius: 8px;
   font-size: 16px;
-}
-.cash-notes-panel .art-rupee {
-  font-size: 15px;
+  line-height: 1.1;
   font-weight: 950;
-}
-.cash-notes-panel .denom-value {
-  background: #f0f5fc;
-  border: 1px solid #dce6f3;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 950;
-  color: #102f58;
-  padding: 0 3px;
-}
-.cash-notes-panel .stepper {
-  padding: 3px;
-  gap: 4px;
-  border-radius: 8px;
-}
-.cash-notes-panel .stepper button {
-  width: 29px;
-  height: 32px;
-  flex-basis: 29px;
-  font-size: 21px;
-}
-.cash-notes-panel .stepper .qty-input {
-  height: 32px;
-  min-height: 32px;
-  font-size: 16px !important;
-  font-weight: 900;
-}
-.cash-notes-panel .line-total {
-  background: #e8f7eb;
-  border: 1px solid #ccebd3;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 900;
   text-align: center;
-  padding: 0 3px;
-  color: #075b2d;
 }
-.cash-coins-panel .coin-art-large {
-  width: clamp(34px, 5.3vh, 42px);
-  height: clamp(34px, 5.3vh, 42px);
-  min-width: 34px;
-  min-height: 34px;
-  font-size: 13px;
-  font-weight: 950;
-}
-.cash-coins-panel .coin-cell>b {
-  font-size: 13px;
-  line-height: 1.15;
-  font-weight: 950;
-}
-.cash-coins-panel .coin-qty {
-  font-size: 15px !important;
-  font-weight: 900;
-  height: 23px;
-  min-height: 23px;
-}
-.cash-coins-panel .coin-line-total {
-  font-size: 12px;
-  font-weight: 900;
-  line-height: 1.15;
-}
-.cash-notes-panel .subtotal-row,
-.cash-coins-panel .subtotal-row {
-  font-size: 12px;
-}
-.cash-notes-panel .subtotal-row strong,
-.cash-coins-panel .subtotal-row strong {
-  font-size: 14px;
-  font-weight: 950;
-}
-
-/* Correction: keep exactly three note tiles; denomination is text, not a tile */
-.cash-notes-panel .denom-row {
-  grid-template-columns: minmax(118px,1.1fr) minmax(76px,.65fr) minmax(165px,1.3fr) minmax(130px,1fr) !important;
-  gap: 8px !important;
-  padding: 4px 6px !important;
-  align-items: center !important;
-}
-.cash-notes-panel .denom-art {
-  height: 76px !important;
-  min-height: 76px !important;
-  max-height: 76px !important;
-  width: 100% !important;
-  font-size: 19px !important;
-  border-radius: 8px !important;
-}
-.cash-notes-panel .art-rupee {
-  font-size: 19px !important;
-}
-.cash-notes-panel .denom-value {
-  display: block !important;
-  height: auto !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  font-size: 18px !important;
-  font-weight: 950 !important;
-  white-space: nowrap !important;
-  color: #102f58 !important;
-  text-align: center !important;
-}
-.cash-notes-panel .stepper,
-.cash-notes-panel .line-total {
-  height: 76px !important;
-  min-height: 76px !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-.cash-notes-panel .stepper {
-  padding: 5px !important;
-  gap: 6px !important;
-}
-.cash-notes-panel .stepper button {
-  width: 34px !important;
-  height: 42px !important;
-  flex-basis: 34px !important;
-  font-size: 24px !important;
-}
-.cash-notes-panel .stepper .qty-input {
-  height: 42px !important;
-  min-height: 42px !important;
-  font-size: 19px !important;
-}
-.cash-notes-panel .line-total {
-  font-size: 17px !important;
-  font-weight: 950 !important;
-  text-align: center !important;
-  padding: 0 5px !important;
-}
-@media(max-width:370px) {
+@media(max-width:420px) {
   .cash-notes-panel .denom-row {
-    grid-template-columns: minmax(83px,1fr) minmax(56px,.7fr) minmax(112px,1.35fr) minmax(90px,1fr) !important;
-    gap: 4px !important;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .72fr) minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 5px;
+    padding: 3px 4px;
   }
-  .cash-notes-panel .denom-value { font-size: 14px !important; }
-  .cash-notes-panel .denom-art { height: 62px !important; min-height:62px !important; max-height:62px !important; }
-  .cash-notes-panel .stepper,.cash-notes-panel .line-total { height:62px !important; min-height:62px !important; }
+  .cash-notes-panel .denom-art,
+  .cash-notes-panel .stepper,
+  .cash-notes-panel .line-total { height: 52px; min-height: 52px; }
+  .cash-notes-panel .denom-value { font-size: 15px; }
+  .cash-notes-panel .art-rupee { font-size: 15px; }
+  .cash-notes-panel .stepper button { flex-basis: 25px; width: 25px; height: 36px; min-height: 36px; }
+  .cash-notes-panel .stepper .qty-input { height: 36px; min-height: 36px; font-size: 16px !important; }
+  .cash-notes-panel .line-total { font-size: 13px; }
 }
