@@ -488,3 +488,154 @@ html,body{min-height:100%;margin:0}
  .diary-board-head h2{font-size:13px}
  .diary-add-btn{padding:7px 8px;font-size:9px}
 }
+
+
+
+/* ===== Diary Calculator: Premium 3D finish (isolated from Cash Counter) ===== */
+#app:has(.diary-screen){
+  min-height:100svh;height:100svh;overflow:hidden;display:flex;flex-direction:column;
+  padding-bottom:0;background:radial-gradient(ellipse at 50% 0%,#e8f0ff 0%,#f3f6fd 58%,#e9effa 100%);
+}
+#app:has(.diary-screen) .page-head{
+  flex:0 0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 13px;
+  border-radius:0 0 25px 25px;
+  background:linear-gradient(145deg,#071d43 0%,#123b70 55%,#20558c 100%);
+  box-shadow:0 7px 0 #071b3a,0 12px 24px #09264d35,inset 0 1px 0 #ffffff35;
+}
+#app:has(.diary-screen) .head-row{min-height:52px}
+#app:has(.diary-screen) .back-btn,
+#app:has(.diary-screen) .head-setting{
+  width:42px;height:42px;border-radius:14px;border:1px solid #9bcaff75;
+  background:linear-gradient(145deg,#2b659e,#0b2d59);color:#fff;
+  box-shadow:0 4px 0 #061b3b, inset 0 1px 0 #ffffff65,0 7px 12px #061b3b45;
+  text-shadow:0 1px 2px #061b3b;
+}
+#app:has(.diary-screen) .head-title{font-size:19px;text-shadow:0 2px 3px #061b3b65}
+#app:has(.diary-screen) .head-sub{font-size:10px;color:#dceaff}
+#app:has(.diary-screen) .diary-screen{
+  flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;
+  padding:12px 13px calc(76px + env(safe-area-inset-bottom,0px));
+}
+.diary-hero{
+  flex:0 0 auto;min-height:82px;box-sizing:border-box;margin:0;padding:12px 15px;
+  border:1px solid #d6baff;border-radius:20px;
+  background:linear-gradient(125deg,#28105f 0%,#5a2ab1 55%,#7950d1 100%);
+  box-shadow:0 5px 0 #32136e,0 10px 18px #3c237e35,inset 0 2px 0 #ffffff70,inset 0 -5px 10px #190b4d55;
+  position:relative;overflow:hidden;
+}
+.diary-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 45%,#ffffff12 62%,transparent 78%)}
+.diary-hero-icon{
+  width:48px;height:48px;flex-basis:48px;border-radius:15px;
+  background:linear-gradient(145deg,#e2aaff 0%,#9c4be9 42%,#5424a4 100%);
+  border:1px solid #f5dfff;box-shadow:0 4px 0 #3b167d,inset 0 2px 5px #ffffffa0,0 5px 12px #17094370;
+  color:white;font-size:25px;text-shadow:0 2px 3px #37136b;
+}
+.diary-hero-copy b{font-size:13px;text-shadow:0 1px 2px #21094b}
+.diary-hero-copy small{font-size:10px}
+.diary-hero>strong{font-size:clamp(18px,4.6vw,24px);text-shadow:0 2px 2px #240b55}
+.diary-board{
+  flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid #c8d9f3;border-radius:20px;background:linear-gradient(150deg,#ffffff,#f1f6ff);
+  box-shadow:0 5px 0 #d6e2f4,0 10px 22px #1b3b6720,inset 0 1px 0 #fff;
+}
+.diary-board-head{
+  flex:0 0 auto;min-height:48px;box-sizing:border-box;padding:8px 12px;
+  background:linear-gradient(180deg,#ffffff,#eaf1ff);border-bottom:1px solid #d5e1f2;
+}
+.diary-board-head h2{font-size:14px;text-shadow:0 1px 0 #fff}
+.diary-add-btn{
+  border:1px solid #7ba6d9;border-radius:13px;padding:7px 11px;
+  background:linear-gradient(180deg,#ffffff,#e5efff);color:#123c70;font-size:10px;
+  box-shadow:0 3px 0 #b4c9e5,inset 0 1px 0 #fff;font-weight:900;
+}
+.diary-rows{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:stretch;padding:5px 10px 0;gap:5px}
+.diary-entry{
+  flex:1;min-height:0;box-sizing:border-box;position:relative;display:flex;align-items:center;
+  gap:9px;padding:5px 8px;border:1px solid #d5e1f2;border-radius:14px;
+  background:linear-gradient(110deg,#ffffff 0%,#f5f8ff 58%,#eaf2ff 100%);
+  box-shadow:0 3px 0 #d1deef,0 5px 9px #15345b12,inset 0 1px 0 #fff;
+}
+.diary-entry:before{
+  content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 5px 5px 0;
+  background:var(--diary-accent,#2d69b4);box-shadow:1px 0 3px #173b6b30;
+}
+.diary-entry:last-child{border-bottom:1px solid #d5e1f2}
+.diary-entry:nth-child(1){--diary-accent:#e5232e}
+.diary-entry:nth-child(2){--diary-accent:#7b22bb}
+.diary-entry:nth-child(3){--diary-accent:#1764c8}
+.diary-entry:nth-child(4){--diary-accent:#168c53}
+.diary-entry:nth-child(5){--diary-accent:#f08a24}
+.diary-brand-icon{
+  width:43px;height:43px;flex:0 0 43px;border-radius:13px;padding:3px;
+  background:linear-gradient(145deg,#ffffff,#dce8fb);border:1px solid #c6d8f1;
+  box-shadow:0 3px 0 #b8cbe5,0 5px 8px #183b641f,inset 0 1px 0 #fff;
+}
+.brand-logo{border-radius:10px;text-shadow:0 1px 2px #0005;box-shadow:inset 0 2px 4px #ffffff80,inset 0 -3px 5px #0002}
+.airtel-logo{background:linear-gradient(145deg,#ff555c,#c80e22);font-size:12px}
+.vodafone-logo{background:linear-gradient(145deg,#bd49ed,#650aa6);font-size:21px}
+.jio-logo{background:linear-gradient(145deg,#54a9ff,#0752c8);font-size:18px}
+.upi-logo{background:linear-gradient(145deg,#61a9ef,#1450a0);font-size:12px}
+.aeps-logo{background:linear-gradient(145deg,#3e83c1,#102b55);font-size:24px}
+.diary-entry-copy{flex:1;min-width:0}
+.diary-entry-copy b{font-size:14px;color:#10294c}
+.diary-entry-copy small{font-size:9px;color:#75849a}
+.diary-input-wrap{
+  width:43%;max-width:190px;min-width:108px;height:42px;flex:0 0 43%;
+  border:1.5px solid #7eacd9;border-radius:12px;padding:0 9px;gap:5px;
+  background:linear-gradient(180deg,#ffffff,#eaf3ff);color:#123d70;
+  box-shadow:0 3px 0 #b8cce5,inset 0 2px 5px #c7d9ef70,0 4px 8px #1b47721a;
+}
+.diary-input-wrap>span{
+  display:grid;place-items:center;align-self:stretch;min-width:24px;margin:0 -4px 0 -8px;
+  border-radius:10px 0 0 10px;background:linear-gradient(180deg,#e5fff0,#b9f0d0);
+  border-right:1px solid #9bdab7;font-size:17px;
+}
+.diary-balance-input{font-size:16px;color:#0c2548}
+.diary-input-wrap:focus-within{border-color:#1684df;box-shadow:0 0 0 3px #1684df28,0 3px 0 #9ebcde,inset 0 2px 5px #c7d9ef70}
+.diary-board-total{
+  flex:0 0 auto;margin:7px 10px 9px;padding:10px 12px;border-radius:13px;
+  background:linear-gradient(135deg,#071d43,#164d86 72%,#1d69a8);border:1px solid #4c8ac4;
+  box-shadow:0 4px 0 #061a39,0 7px 12px #0a2d5735,inset 0 1px 0 #ffffff55;
+  font-size:11px
+}
+.diary-board-total strong{font-size:20px;text-shadow:0 2px 2px #071b3b}
+.diary-info{
+  flex:0 0 auto;margin:0;padding:8px 10px;border-radius:12px;
+  background:linear-gradient(145deg,#f9fbff,#e8f0fc);border:1px solid #cbdcf2;
+  box-shadow:0 3px 0 #d6e2f1,0 5px 10px #15365b10;font-size:9px;line-height:1.4
+}
+.diary-message{flex:0 0 0;min-height:0;margin:0;overflow:hidden}
+#app:has(.diary-screen) .bottom-nav{
+  background:linear-gradient(180deg,#123967,#071d40);box-shadow:0 -5px 18px #09264b30;
+  border-top:1px solid #6d94c65a;padding-top:7px;
+}
+#app:has(.diary-screen) .nav-item{font-size:9px;text-shadow:0 1px 2px #061a38}
+#app:has(.diary-screen) .nav-item span{font-size:20px}
+#app:has(.diary-screen) .nav-item.active{
+  color:#ffe15b;transform:translateY(-3px);border-radius:12px;
+  background:linear-gradient(180deg,#315f91,#102d55);box-shadow:0 3px 0 #071b39,inset 0 1px 0 #ffffff50;
+}
+@media(max-width:390px){
+  #app:has(.diary-screen) .diary-screen{padding-left:9px;padding-right:9px;gap:8px}
+  .diary-hero{min-height:76px;padding:10px 11px}
+  .diary-hero-icon{width:42px;height:42px;flex-basis:42px}
+  .diary-entry{gap:6px;padding:4px 6px}
+  .diary-brand-icon{width:37px;height:37px;flex-basis:37px}
+  .diary-entry-copy b{font-size:12px}
+  .diary-entry-copy small{font-size:8px}
+  .diary-input-wrap{height:39px;min-width:100px;padding:0 6px}
+  .diary-balance-input{font-size:14px}
+  .diary-board-total{margin:6px 8px 8px;padding:8px 10px}
+  .diary-board-total strong{font-size:18px}
+  .diary-info{font-size:8px}
+}
+@media(max-height:700px){
+  #app:has(.diary-screen) .diary-screen{gap:7px;padding-top:8px}
+  .diary-hero{min-height:68px;padding:8px 11px}
+  .diary-board-head{min-height:42px}
+  .diary-entry{padding-top:3px;padding-bottom:3px}
+  .diary-brand-icon{width:36px;height:36px;flex-basis:36px}
+  .diary-input-wrap{height:36px}
+  .diary-board-total{padding:7px 10px;margin:5px 8px 7px}
+  .diary-info{padding:6px 9px}
+}
