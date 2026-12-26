@@ -149,3 +149,37 @@ html,body{min-height:100%;margin:0}
 @media(max-width:390px){.diary-row-3d{grid-template-columns:44px minmax(65px,1fr) minmax(112px,1.05fr);gap:7px;min-height:69px;padding:7px}.diary-logo-3d{width:41px;height:41px}.diary-money-input{height:43px}.diary-money-input span{width:29px;flex-basis:29px}.diary-name-3d b{font-size:13px}.diary-name-3d small{font-size:8px}.diary-board-head-3d h2{font-size:14px}.diary-add-3d{padding:7px 8px;font-size:10px}}
 @media(max-height:760px){#app:has(.diary-screen) .content.diary-screen{gap:8px;padding-top:9px}.diary-hero-3d{min-height:70px;padding:9px 12px}.diary-row-3d{min-height:63px;padding:6px 8px}.diary-logo-3d{width:40px;height:40px}.diary-money-input{height:40px}.diary-board-head-3d{min-height:47px}.diary-total-3d{margin-top:7px;padding:9px 11px}.diary-note-3d{padding:8px 10px}}
 @media(max-height:670px){#app:has(.diary-screen) .content.diary-screen{overflow-y:auto}.diary-row-3d{min-height:58px}.diary-logo-3d{width:36px;height:36px}}
+
+
+/* Cash Counter refinement: consistent navy headers and keyboard-only coins */
+.cash-panel-title.notes-title,
+.cash-panel-title.coin-title{
+  background:#12345e;color:#fff;border-radius:7px;margin-bottom:4px;padding:0 8px;
+}
+.cash-panel-title.notes-title b,
+.cash-panel-title.coin-title b{color:#d8e6f7}
+.cash-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(66%,245px)}
+.cash-actions button{width:100%;padding:0 4px;white-space:nowrap}
+.denom-art{cursor:default!important;pointer-events:none}
+.denom-art:active{transform:none!important}
+.coin-cell{padding:0 2px;gap:1px;justify-content:center}
+.coin-symbol{font-size:clamp(12px,2.1vh,18px);line-height:1}
+.coin-cell>b{font-size:11px;line-height:1.1}
+.coin-qty{width:92%;height:24px;min-height:24px;padding:0 1px;font-size:12px!important}
+.coin-line-total{width:100%;padding:3px 0;font-size:9px;line-height:1.1}
+.cash-coins-panel{padding:4px 5px}
+.cash-coins-panel .subtotal-row{margin-top:2px}
+.cash-notes-panel .denom-row{grid-template-columns:minmax(45px,.75fr) minmax(35px,.45fr) minmax(92px,1.1fr) minmax(70px,.8fr)}
+@media(max-width:370px){
+ .cash-actions{width:68%;gap:3px}
+ .cash-actions button{font-size:9px;padding:0 2px}
+ .cash-notes-panel .denom-row{grid-template-columns:minmax(38px,.7fr) minmax(30px,.4fr) minmax(82px,1.1fr) minmax(62px,.75fr);gap:3px}
+ .coin-cell{padding:0 1px}
+ .coin-line-total{font-size:8px}
+}
+@media(max-height:720px){
+ .coin-symbol{font-size:12px}
+ .coin-qty{height:21px;min-height:21px}
+ .coin-line-total{padding:2px 0}
+ .cash-actions button{height:22px}
+}
