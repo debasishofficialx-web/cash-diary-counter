@@ -106,3 +106,48 @@ html,body{min-height:100%;margin:0}
 .cash-coins-panel .subtotal-row{height:25px;flex-basis:25px;margin-top:2px;padding:0 8px;font-size:10px;}
 .cash-coins-panel .subtotal-row strong{font-size:12px;}
 .cash-notes-panel .subtotal-row{height:27px;flex-basis:27px;}
+
+/* V4 requested refinement: comfortable note rows, denser coin tiles */
+.cash-notes-panel .denom-row {
+  padding: 3px 5px;
+  gap: 5px;
+}
+.cash-notes-panel .stepper button,
+.cash-notes-panel .stepper .qty-input {
+  min-height: 25px;
+}
+.cash-coins-panel .coin-grid {
+  gap: 0;
+}
+.cash-coins-panel .coin-cell {
+  padding: 0 2px;
+  gap: 1px;
+  justify-content: space-evenly;
+}
+.cash-coins-panel .coin-art-large {
+  width: clamp(21px, 3.5vh, 29px);
+  height: clamp(21px, 3.5vh, 29px);
+  min-width: 21px;
+  min-height: 21px;
+  flex: 0 0 auto;
+  cursor: default;
+  pointer-events: none;
+  font-size: 9px;
+  box-shadow: inset 0 0 0 1px #fff9;
+}
+.cash-coins-panel .coin-art-large:before {
+  inset: 4px;
+}
+.cash-coins-panel .coin-art-large:after {
+  display: none;
+}
+.cash-coins-panel .coin-qty {
+  height: 23px;
+  min-height: 23px;
+  max-height: 23px;
+  width: 92%;
+}
+.cash-coins-panel .coin-line-total {
+  padding: 2px 0;
+  line-height: 1.15;
+}
