@@ -306,213 +306,75 @@ html,body{min-height:100%;margin:0}
 @media(max-width:420px){.cash-screen{padding-left:8px;padding-right:8px;gap:11px}.cash-toolbar{grid-template-columns:auto 1fr;gap:5px}.cash-date{font-size:10px;padding:9px 7px}.cash-actions{gap:4px}.cash-actions button{font-size:10px;height:36px}.cash-panel-title{height:39px;flex-basis:39px;font-size:15px;padding:0 9px}.cash-panel-title b{font-size:12px}.denom-row{grid-template-columns:minmax(59px,.85fr) minmax(38px,.55fr) minmax(105px,1.5fr) minmax(70px,1.05fr);gap:5px;min-height:57px;padding:4px 3px}.denom-art{height:39px;font-size:15px}.denom-value{font-size:14px}.stepper{grid-template-columns:30px minmax(28px,1fr) 30px;gap:3px;padding:2px}.stepper button{width:30px;height:33px;font-size:21px}.stepper .qty-input{height:33px;font-size:14px}.denom-row .line-total{font-size:11px;padding:9px 4px}.coin-cell{padding:10px 3px 7px;gap:8px}.coin-qty{height:32px;font-size:14px}.coin-line-total{font-size:10px;padding:6px 0}.cash-grand-total{min-height:88px;padding:10px 11px}.cash-grand-total>span{font-size:13px}.cash-grand-total small{font-size:10px}.cash-bag{font-size:31px}.cash-grand-total>strong{font-size:18px;padding:6px 8px}}
 @media(min-width:300px){#app:has(.cash-screen) .head-copy:before{content:"💵";float:left;font-size:31px;line-height:1;margin:2px 11px 0 0;filter:drop-shadow(0 3px 2px #0005)}}
 
-
-/* CASH COUNTER — reference-fit layout: one viewport, no page scrolling */
-html:has(.cash-screen), body:has(.cash-screen) {
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
+/* FINAL CASH COUNTER LAYOUT — reference proportions, complete screen, no scroll */
+html:has(#app .cash-screen), body:has(#app .cash-screen) {height:100%;min-height:0;overflow:hidden}
+#app:has(.cash-screen){height:100vh;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding:0;gap:0}
+#app:has(.cash-screen)>.page-head{flex:0 0 auto;padding:calc(5px + env(safe-area-inset-top,0px)) 14px 8px;border-radius:0 0 22px 22px}
+#app:has(.cash-screen) .head-row{min-height:56px;gap:9px}
+#app:has(.cash-screen) .back-btn,#app:has(.cash-screen) .head-setting{width:43px;height:43px;flex:0 0 43px;border-radius:13px}
+#app:has(.cash-screen) .head-title{font-size:clamp(19px,5.2vw,23px);line-height:1.12}
+#app:has(.cash-screen) .head-sub{font-size:clamp(10px,2.9vw,13px);margin-top:3px}
+#app:has(.cash-screen) .head-copy:before{font-size:29px;margin-right:8px}
+.cash-screen.premium-cash{box-sizing:border-box;flex:1 1 0;min-height:0;height:auto;max-height:none;overflow:hidden!important;overscroll-behavior:none;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));display:grid;grid-template-rows:44px minmax(0,1fr) 82px;gap:7px}
+.premium-cash .cash-toolbar{box-sizing:border-box;width:100%;height:44px;min-height:44px;max-height:44px;flex:none;margin:0;padding:0 1px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center}
+.premium-cash .cash-date{height:38px;box-sizing:border-box;padding:0 8px;gap:5px;border-radius:12px;font-size:clamp(10px,2.8vw,12px)}
+.premium-cash .date-icon{font-size:16px}
+.premium-cash .cash-actions{height:38px;min-width:0;display:grid;grid-template-columns:.9fr 1.18fr .95fr;gap:5px}
+.premium-cash .cash-actions button{height:38px;min-width:0;padding:0 3px;border-radius:11px;font-size:clamp(9px,2.6vw,12px);white-space:nowrap}
+.premium-cash .cash-workspace{box-sizing:border-box;min-height:0;min-width:0;width:100%;height:100%;flex:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.27fr) minmax(0,.93fr);gap:7px;overflow:hidden}
+.premium-cash .cash-notes-panel,.premium-cash .cash-coins-panel{box-sizing:border-box;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;padding:6px 7px 7px;border-radius:18px}
+.premium-cash .cash-panel-title{box-sizing:border-box;flex:0 0 35px;height:35px;min-height:35px;margin:0 0 3px;padding:0 10px;border-radius:12px;font-size:clamp(14px,3.8vw,18px)}
+.premium-cash .cash-panel-title>span{gap:7px}
+.premium-cash .cash-panel-title b{font-size:clamp(11px,3vw,15px)}
+.premium-cash .panel-icon{width:auto;height:auto;font-size:21px}
+.premium-cash .denom-row{box-sizing:border-box;flex:1 1 0;min-height:0;height:auto;margin:0;padding:2px 3px;grid-template-columns:minmax(56px,.82fr) minmax(37px,.55fr) minmax(98px,1.42fr) minmax(66px,1fr);gap:5px;align-items:center}
+.premium-cash .denom-art{box-sizing:border-box;width:100%;height:clamp(32px,5.2vh,45px);max-height:45px;min-height:0;border-radius:10px;font-size:clamp(14px,4vw,19px);box-shadow:inset 0 2px 3px #ffffff90,inset 0 -4px 5px #0003,0 3px 5px #172d4a40}
+.premium-cash .denom-value{font-size:clamp(12px,3.5vw,17px)}
+.premium-cash .denom-row .stepper{box-sizing:border-box;min-width:0;width:100%;padding:3px;gap:4px;grid-template-columns:minmax(25px,.85fr) minmax(24px,1fr) minmax(25px,.85fr);border-radius:11px}
+.premium-cash .denom-row .stepper button{box-sizing:border-box;width:100%;height:clamp(29px,4.5vh,39px);min-width:0;border-radius:9px;font-size:clamp(19px,5vw,24px)}
+.premium-cash .denom-row .stepper .qty-input{box-sizing:border-box;width:100%;min-width:0;height:clamp(29px,4.5vh,39px);padding:0 1px;border-radius:9px;font-size:clamp(13px,3.7vw,17px)}
+.premium-cash .denom-row .line-total{box-sizing:border-box;min-width:0;padding:9px 4px;text-align:center;border-radius:10px;font-size:clamp(10px,2.9vw,14px)}
+.premium-cash .subtotal-row{box-sizing:border-box;flex:0 0 34px;height:34px;min-height:34px;margin:3px 1px 0;padding:0 9px;border-radius:9px;font-size:clamp(10px,2.9vw,13px)}
+.premium-cash .subtotal-row strong{font-size:clamp(13px,3.7vw,17px)}
+.premium-cash .subtotal-icon{font-size:18px}
+.premium-cash .cash-coins-panel{padding:6px 7px 7px}
+.premium-cash .cash-coins-panel .cash-panel-title{flex-basis:35px;height:35px;margin-bottom:3px}
+.premium-cash .coin-grid{box-sizing:border-box;flex:1 1 0;min-height:0;height:auto;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:linear-gradient(180deg,#fff,#f5f9ff);border-radius:9px;overflow:hidden}
+.premium-cash .coin-cell{box-sizing:border-box;min-width:0;min-height:0;padding:4px 3px;gap:2px;justify-content:space-evenly;border-right:1px solid #cbd7e8}
+.premium-cash .coin-symbol{box-sizing:border-box;width:clamp(42px,11vw,65px);height:clamp(42px,11vw,65px);flex:0 0 auto;border-width:3px}
+.premium-cash .coin-symbol span{font-size:11px}
+.premium-cash .coin-symbol b{font-size:clamp(14px,4vw,20px)}
+.premium-cash .coin-denom{font-size:clamp(10px,3vw,14px);line-height:1.1}
+.premium-cash .coin-qty{box-sizing:border-box;width:94%;height:clamp(25px,4vh,34px);min-height:0;flex:0 0 auto;padding:0 2px;border-radius:9px;font-size:clamp(12px,3.5vw,15px)}
+.premium-cash .coin-line-total{box-sizing:border-box;width:94%;flex:0 0 auto;padding:5px 1px;border-radius:8px;font-size:clamp(9px,2.6vw,12px)}
+.premium-cash .cash-coins-panel .subtotal-row{flex:0 0 32px;height:32px;min-height:32px;margin:3px 1px 0;padding:0 9px;font-size:clamp(10px,2.8vw,12px)}
+.premium-cash .cash-coins-panel .subtotal-row strong{font-size:clamp(13px,3.6vw,16px)}
+.premium-cash .cash-grand-total{box-sizing:border-box;flex:0 0 82px;min-height:82px;height:82px;margin:0;padding:8px 12px;border-radius:17px;gap:8px}
+.premium-cash .cash-grand-total>span{min-width:0;gap:9px;font-size:clamp(13px,3.8vw,17px);line-height:1.15}
+.premium-cash .cash-grand-total small{font-size:clamp(10px,2.8vw,12px);margin-top:3px}
+.premium-cash .cash-bag{font-size:clamp(30px,8vw,40px);flex:0 0 auto}
+.premium-cash .cash-grand-total>strong{flex:0 0 auto;padding:6px 11px;border-radius:24px;font-size:clamp(18px,5vw,24px)}
+#app:has(.cash-screen) .bottom-nav{display:none}
+@media(max-height:780px){
+ #app:has(.cash-screen)>.page-head{padding-top:calc(3px + env(safe-area-inset-top,0px));padding-bottom:5px}
+ #app:has(.cash-screen) .head-row{min-height:48px}
+ #app:has(.cash-screen) .back-btn,#app:has(.cash-screen) .head-setting{width:39px;height:39px;flex-basis:39px}
+ .cash-screen.premium-cash{grid-template-rows:38px minmax(0,1fr) 70px;padding-top:4px;padding-bottom:4px;gap:5px}
+ .premium-cash .cash-toolbar,.premium-cash .cash-actions{height:34px;min-height:34px;max-height:34px}
+ .premium-cash .cash-date,.premium-cash .cash-actions button{height:33px}
+ .premium-cash .cash-workspace{gap:5px;grid-template-rows:minmax(0,1.27fr) minmax(0,.93fr)}
+ .premium-cash .cash-panel-title,.premium-cash .cash-coins-panel .cash-panel-title{height:30px;min-height:30px;flex-basis:30px}
+ .premium-cash .subtotal-row{height:29px;min-height:29px;flex-basis:29px}
+ .premium-cash .cash-coins-panel .subtotal-row{height:27px;min-height:27px;flex-basis:27px}
+ .premium-cash .cash-grand-total{height:70px;min-height:70px;flex-basis:70px}
 }
-#app:has(.cash-screen) {
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
-  max-height: 100dvh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  background: linear-gradient(180deg,#f3f7fd 0%,#eaf1fb 100%);
+@media(max-width:370px){
+ .cash-screen.premium-cash{padding-left:7px;padding-right:7px}
+ .premium-cash .cash-toolbar{grid-template-columns:auto minmax(0,1fr);gap:4px}
+ .premium-cash .cash-date{padding:0 5px;font-size:9px}
+ .premium-cash .cash-actions{gap:3px}
+ .premium-cash .cash-actions button{font-size:9px}
+ .premium-cash .denom-row{grid-template-columns:minmax(49px,.78fr) minmax(31px,.5fr) minmax(88px,1.4fr) minmax(60px,.95fr);gap:3px}
+ .premium-cash .denom-row .stepper{gap:2px;padding:2px}
+ .premium-cash .cash-grand-total>strong{padding:5px 7px}
 }
-#app:has(.cash-screen) .page-head {
-  flex: 0 0 auto;
-  padding: calc(7px + env(safe-area-inset-top,0px)) 15px 8px;
-  border-radius: 0 0 22px 22px;
-}
-#app:has(.cash-screen) .head-row { min-height: 54px; }
-#app:has(.cash-screen) .head-title { font-size: clamp(18px,5vw,23px); }
-#app:has(.cash-screen) .head-sub { font-size: clamp(10px,2.8vw,13px); }
-#app:has(.cash-screen) .cash-screen {
-  flex: 1 1 0;
-  width: 100%;
-  min-height: 0;
-  max-height: none;
-  overflow: hidden !important;
-  overscroll-behavior: none;
-  padding: 7px 10px calc(6px + env(safe-area-inset-bottom,0px));
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.cash-toolbar {
-  flex: 0 0 39px;
-  height: 39px;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 2px;
-}
-.cash-date {
-  flex: 0 0 auto;
-  padding: 8px 9px;
-  font-size: clamp(10px,2.7vw,12px);
-  border-radius: 12px;
-}
-.cash-actions { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: .9fr 1.18fr .95fr; gap: 5px; }
-.cash-actions button {
-  height: 34px;
-  min-width: 0;
-  padding: 0 3px;
-  border-radius: 11px;
-  font-size: clamp(9px,2.5vw,11px);
-  white-space: nowrap;
-}
-.cash-workspace {
-  flex: 1 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  grid-template-rows: minmax(0,1.12fr) minmax(0,.88fr);
-  gap: 7px;
-}
-.cash-notes-panel,.cash-coins-panel {
-  min-height: 0;
-  overflow: hidden;
-  padding: 6px 7px;
-  border-radius: 17px;
-  display: flex;
-  flex-direction: column;
-}
-.cash-panel-title {
-  flex: 0 0 34px;
-  height: 34px;
-  min-height: 0;
-  margin: 0 0 3px !important;
-  padding: 0 10px;
-  border-radius: 12px;
-  font-size: clamp(13px,3.5vw,17px);
-}
-.cash-panel-title b { font-size: clamp(10px,2.9vw,14px); }
-.panel-icon { width: auto; height: auto; background: transparent; font-size: 19px; }
-.denom-row {
-  flex: 1 1 0;
-  min-height: 0;
-  height: auto;
-  grid-template-columns: minmax(58px,.82fr) minmax(38px,.55fr) minmax(100px,1.35fr) minmax(68px,1fr);
-  gap: 5px;
-  padding: 2px 4px;
-  margin: 0;
-}
-.denom-art {
-  grid-column: 1;
-  grid-row: 1;
-  width: 100%;
-  height: clamp(31px,5.3vh,45px);
-  max-height: 45px;
-  border-radius: 9px;
-  font-size: clamp(14px,4vw,19px);
-}
-.premium-cash .note-row:has(.denom-value)::before { content: none !important; display: none !important; }
-.premium-cash .note-row:has(.denom-value)::after { content: none !important; display: none !important; }
-.denom-value { grid-column: 2; grid-row: 1; font-size: clamp(12px,3.5vw,16px); white-space: nowrap; }
-.stepper {
-  grid-column: 3;
-  grid-row: 1;
-  display: grid;
-  grid-template-columns: clamp(27px,8vw,36px) minmax(25px,1fr) clamp(27px,8vw,36px);
-  gap: 4px;
-  padding: 3px;
-  border-radius: 11px;
-}
-.stepper button { width: 100%; height: clamp(28px,5vh,36px); border-radius: 9px; font-size: 21px; }
-.stepper .qty-input { width: 100%; min-width: 0; height: clamp(28px,5vh,36px); border-radius: 9px; font-size: 14px !important; }
-.denom-row .line-total { grid-column: 4; grid-row: 1; padding: 8px 5px; text-align: center; font-size: clamp(10px,2.9vw,13px); }
-.subtotal-row {
-  flex: 0 0 34px;
-  height: 34px;
-  min-height: 0;
-  margin: 3px 1px 0;
-  padding: 0 9px;
-  border-radius: 9px;
-  font-size: clamp(10px,2.9vw,13px);
-}
-.subtotal-row strong { font-size: clamp(13px,3.7vw,17px); }
-.subtotal-icon { font-size: 19px; }
-.cash-coins-panel { padding: 6px 7px; }
-.cash-coins-panel .coin-grid {
-  flex: 1 1 0;
-  min-height: 0;
-  margin: 0;
-  padding: 1px 0;
-  display: grid;
-  grid-template-columns: repeat(5,minmax(0,1fr));
-  border-radius: 9px;
-}
-.cash-coins-panel .coin-cell {
-  min-height: 0;
-  padding: 3px 2px;
-  gap: 3px;
-  justify-content: space-evenly;
-}
-.cash-coins-panel .coin-symbol {
-  width: clamp(38px,10vw,57px);
-  height: clamp(38px,10vw,57px);
-  flex: 0 0 auto;
-  font-size: 18px;
-}
-.cash-coins-panel .coin-symbol span { font-size: 11px; }
-.cash-coins-panel .coin-symbol b { font-size: clamp(13px,3.7vw,18px); }
-.cash-coins-panel .coin-cell>b { font-size: clamp(10px,2.9vw,13px); }
-.cash-coins-panel .coin-qty { width: 92%; height: clamp(23px,4vh,30px); flex: 0 0 auto; font-size: 13px !important; }
-.cash-coins-panel .coin-line-total { width: 92%; padding: 4px 1px; font-size: clamp(9px,2.5vw,12px); flex: 0 0 auto; }
-.cash-coins-panel .subtotal-row { flex: 0 0 32px; height: 32px; margin-top: 3px; padding: 0 9px; font-size: clamp(10px,2.8vw,12px); }
-.cash-coins-panel .subtotal-row strong { font-size: clamp(13px,3.6vw,16px); }
-.cash-grand-total {
-  flex: 0 0 75px;
-  min-height: 75px;
-  margin: 0;
-  padding: 8px 13px;
-  border-radius: 18px;
-}
-.cash-grand-total>span { gap: 9px; font-size: clamp(13px,3.7vw,17px); }
-.cash-grand-total small { font-size: clamp(10px,2.8vw,12px); }
-.cash-bag { font-size: clamp(29px,8vw,40px); }
-.cash-grand-total>strong { font-size: clamp(19px,5vw,25px); padding: 6px 11px; }
-
-/* Compact-height phones: preserve every section and keep all controls usable. */
-@media (max-height: 820px) {
-  #app:has(.cash-screen) .page-head { padding-top: calc(4px + env(safe-area-inset-top,0px)); padding-bottom: 5px; }
-  #app:has(.cash-screen) .head-row { min-height: 45px; }
-  #app:has(.cash-screen) .cash-screen { padding-top: 4px; padding-bottom: 4px; gap: 4px; }
-  .cash-toolbar { flex-basis: 32px; height: 32px; }
-  .cash-actions button { height: 29px; }
-  .cash-workspace { gap: 4px; grid-template-rows: minmax(0,1.08fr) minmax(0,.92fr); }
-  .cash-notes-panel,.cash-coins-panel { padding: 4px 5px; }
-  .cash-panel-title { flex-basis: 28px; height: 28px; margin-bottom: 2px !important; }
-  .denom-art { height: clamp(27px,4.5vh,37px); }
-  .stepper button,.stepper .qty-input { height: clamp(25px,4.2vh,31px); }
-  .subtotal-row { flex-basis: 27px; height: 27px; margin-top: 2px; }
-  .cash-coins-panel .coin-symbol { width: clamp(33px,8.5vw,48px); height: clamp(33px,8.5vw,48px); }
-  .cash-coins-panel .coin-qty { height: 23px; }
-  .cash-coins-panel .subtotal-row { flex-basis: 26px; height: 26px; }
-  .cash-grand-total { flex-basis: 61px; min-height: 61px; padding: 6px 10px; }
-}
-@media (max-width: 370px) {
-  .cash-screen { padding-left: 7px !important; padding-right: 7px !important; }
-  .cash-date { padding: 7px 6px; font-size: 9px; }
-  .cash-actions { gap: 3px; }
-  .cash-actions button { font-size: 9px; }
-  .denom-row { grid-template-columns: minmax(48px,.8fr) minmax(32px,.5fr) minmax(88px,1.3fr) minmax(61px,.9fr); gap: 3px; }
-  .stepper { grid-template-columns: 25px minmax(20px,1fr) 25px; gap: 2px; }
-  .cash-grand-total>strong { font-size: 18px; }
-}
-
-/* Denomination tiles: single clean colored tile, as in the supplied reference */
-.denom-art { color:#fff !important; font-weight:950; text-shadow:0 1px 2px #0007; border:2px solid #ffffffd9 !important; }
-.note-art-500 { background:linear-gradient(145deg,#d99aff 0%,#8b35d2 48%,#4d087f 100%) !important; box-shadow:inset 0 2px 3px #fff9,inset 0 -4px 5px #28004c66,0 3px 5px #172d4a35 !important; }
-.note-art-200 { background:linear-gradient(145deg,#ffd58a 0%,#f18a12 48%,#a94b00 100%) !important; }
-.note-art-100 { background:linear-gradient(145deg,#8bd4ff 0%,#1688e8 48%,#064a9a 100%) !important; }
-.note-art-50 { background:linear-gradient(145deg,#8ff0e6 0%,#08aaa5 48%,#00616a 100%) !important; }
-.note-art-20 { background:linear-gradient(145deg,#d5f88a 0%,#65b322 48%,#2d650d 100%) !important; }
-.note-art-10 { background:linear-gradient(145deg,#f1b58c 0%,#a95d35 48%,#542616 100%) !important; }
