@@ -43,29 +43,42 @@ function denominationRows(kind, values) {
 }
 function cashPage() {
  const nt=totalCounts(day.notes,NOTES), ct=totalCounts(day.coins,COINS);
- return `${header('Cash Counter','নোট ও কয়েনের হিসাব করুন')}
- <main class="content cash-screen premium-cash">
-  <div class="cash-toolbar">
-   <span class="cash-date"><span class="date-icon">▦</span> ${dateLabel(selectedDate,{day:'2-digit',month:'2-digit',year:'numeric'})}</span>
-   <div class="cash-actions">
+ return `<header class="page-head cash-ref-head">
+  <div class="head-row">
+   <button class="back-btn" data-page="home" aria-label="হোম">‹</button>
+   <span class="cash-ref-brand-icon" aria-hidden="true">💵</span>
+   <div class="head-copy"><div class="head-title">Cash Counter</div><div class="head-sub">নোট ও কয়েনের হিসাব করুন</div></div>
+   <button class="head-setting" data-page="settings" aria-label="সেটিংস">⚙</button>
+  </div>
+ </header>
+ <main class="content cash-screen cash-ref-screen">
+  <div class="cash-ref-toolbar">
+   <span class="cash-ref-date"><span>▦</span>${dateLabel(selectedDate,{day:'2-digit',month:'2-digit',year:'numeric'})}</span>
+   <div class="cash-ref-actions">
     <button id="clear-cash" class="clear-cash"><span>▤</span> Clear</button>
     <button id="view-entries" class="view-entries"><span>▤</span> View Entry</button>
     <button id="save-cash" class="save-cash"><span>▣</span> Save</button>
    </div>
   </div>
-  <section class="cash-workspace">
-   <div class="cash-notes-panel">
-    <div class="cash-panel-title notes-title"><span><span class="panel-icon">💵</span> নোট (Notes)</span><b>মোট: <i id="notes-total">${money(nt)}</i></b></div>
-    ${denominationRows('notes',NOTES)}
-    <div class="subtotal-row"><span><span class="subtotal-icon">💵</span> নোটের মোট (Total Notes)</span><strong id="notes-subtotal">${money(nt)}</strong></div>
-   </div>
-   <div class="cash-coins-panel">
-    <div class="cash-panel-title coin-title"><span><span class="panel-icon">🪙</span> কয়েন (Coins)</span><b>মোট: <i id="coins-total">${money(ct)}</i></b></div>
-    <div class="coin-grid">${COINS.map(n=>{const qty=Math.max(0,Number(day.coins[n]||0));return `<div class="coin-cell"><span class="coin-symbol coin-${n}" aria-hidden="true"><span>₹</span><b>${n}</b></span><b class="coin-denom">₹${n}</b><input class="coin-qty qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="coins:${n}" aria-label="₹${n} কয়েনের সংখ্যা"><strong class="coin-line-total">${money(n*qty*100)}</strong></div>`;}).join('')}</div>
-    <div class="subtotal-row"><span><span class="subtotal-icon">🪙</span> কয়েনের মোট (Total Coins)</span><strong id="coins-subtotal">${money(ct)}</strong></div>
-   </div>
+  <section class="cash-ref-workspace">
+   <section class="cash-ref-notes">
+    <div class="cash-ref-panel-title"><span><b>💵</b> নোট (Notes)</span><strong>মোট: <i id="notes-total">${money(nt)}</i></strong></div>
+    <div class="cash-ref-note-rows">
+     ${NOTES.map(n=>{const qty=Math.max(0,Number(day.notes[n]||0));return `<div class="cash-ref-note-row">
+      <span class="cash-ref-note-tile tile-${n}">₹${n}</span><b class="cash-ref-denom">₹${n}</b>
+      <div class="cash-ref-stepper"><button class="minus-count" data-count="notes:${n}:-1" aria-label="কমাও">−</button><input class="qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="notes:${n}" aria-label="₹${n} নোটের সংখ্যা"><button class="plus-count" data-count="notes:${n}:1" aria-label="বাড়াও">+</button></div>
+      <strong class="cash-ref-amount">${money(n*qty*100)}</strong>
+     </div>`;}).join('')}
+    </div>
+    <div class="cash-ref-subtotal"><span>💵　নোটের মোট (Total Notes)</span><strong id="notes-subtotal">${money(nt)}</strong></div>
+   </section>
+   <section class="cash-ref-coins">
+    <div class="cash-ref-panel-title"><span><b>🪙</b> কয়েন (Coins)</span><strong>মোট: <i id="coins-total">${money(ct)}</i></strong></div>
+    <div class="cash-ref-coin-grid">${COINS.map(n=>{const qty=Math.max(0,Number(day.coins[n]||0));return `<div class="cash-ref-coin-cell"><span class="cash-ref-coin coin-${n}"><small>₹</small><b>${n}</b></span><b class="cash-ref-coin-denom">₹${n}</b><input class="qty-input cash-ref-coin-qty" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="coins:${n}" aria-label="₹${n} কয়েনের সংখ্যা"><strong class="cash-ref-coin-amount">${money(n*qty*100)}</strong></div>`;}).join('')}</div>
+    <div class="cash-ref-subtotal"><span>🪙　কয়েনের মোট (Total Coins)</span><strong id="coins-subtotal">${money(ct)}</strong></div>
+   </section>
   </section>
-  <section class="cash-grand-total"><span><span class="cash-bag">💰</span><span>Cash Counter মোট ব্যালেন্স<small>(নোট + কয়েন)</small></span></span><strong id="cash-grand">${money(nt+ct)}</strong></section>
+  <section class="cash-ref-grand"><span class="cash-ref-bag">💰</span><span class="cash-ref-grand-label">Cash Counter মোট ব্যালেন্স<small>(নোট + কয়েন)</small></span><strong id="cash-grand">${money(nt+ct)}</strong></section>
  </main>`;
 }
 function diaryPage() {
@@ -123,7 +136,7 @@ app.addEventListener('click', async e=>{
  if(e.target.closest('#save-daily')){await persist();toast('এই দিনের হিসাব সংরক্ষণ হয়েছে।');return;}
  if(e.target.closest('#export-data')){const data=await exportAllData();const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`cash-diary-backup-${localDate()}.json`;a.click();URL.revokeObjectURL(url);toast('ব্যাকআপ ডাউনলোড শুরু হয়েছে।');return;}
 });
-function updateCashTotals(kind,n){const nt=totalCounts(day.notes,NOTES),ct=totalCounts(day.coins,COINS);const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=money(v);};set('notes-total',nt);set('notes-subtotal',nt);set('coins-total',ct);set('coins-subtotal',ct);set('cash-grand',nt+ct);const input=document.querySelector(`[data-qty="${kind}:${n}"]`);const row=input?.closest('.denom-row');const cell=input?.closest('.coin-cell');const line=row?.querySelector('.line-total')||cell?.querySelector('.coin-line-total');if(line)line.textContent=money(Number(n)*Number((kind==='notes'?day.notes:day.coins)[n]||0)*100);}
+function updateCashTotals(kind,n){const nt=totalCounts(day.notes,NOTES),ct=totalCounts(day.coins,COINS);const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=money(v);};set('notes-total',nt);set('notes-subtotal',nt);set('coins-total',ct);set('coins-subtotal',ct);set('cash-grand',nt+ct);const input=document.querySelector(`[data-qty="${kind}:${n}"]`);const row=input?.closest('.cash-ref-note-row');const cell=input?.closest('.cash-ref-coin-cell');const line=row?.querySelector('.cash-ref-amount')||cell?.querySelector('.cash-ref-coin-amount');if(line)line.textContent=money(Number(n)*Number((kind==='notes'?day.notes:day.coins)[n]||0)*100);}
 app.addEventListener('focusin',e=>{const input=e.target.closest('[data-qty]');if(input){input.select();requestAnimationFrame(()=>input.select());}});
 app.addEventListener('input',e=>{
  const diaryInput=e.target.closest('[data-diary-input]');
