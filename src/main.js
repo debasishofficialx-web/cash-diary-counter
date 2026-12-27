@@ -28,16 +28,14 @@ function nav() { const items=[['home','⌂','হোম'],['cash','▤','Cash'],[
 function home() { const cash=cashTotal(), diary=diaryTotal(), total=cash+diary; return `<header class="home-head"><div class="home-brand"><div class="brand-mark">₹</div><div><div class="brand-name">Cash Diary Counter</div><div class="brand-caption">আপনার প্রতিদিনের টাকার হিসাব</div></div><button class="head-setting" data-page="settings">⚙</button></div><div class="home-date">${dateLabel(selectedDate,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></header><main class="content home-content"><section class="grand-card"><div class="grand-top"><span>GRAND TOTAL</span><span class="live-pill"><i></i> আজকের হিসাব</span></div><div class="grand-amount">${money(total)}</div><div class="grand-equation">Cash Balance <b>${money(cash)}</b><span>+</span> Diary Balance <b>${money(diary)}</b></div><div class="grand-shine"></div></section><div class="section-line"><h2>আমার ব্যালেন্স</h2><span>আজকের</span></div><section class="balance-cards"><button class="balance-tile cash-tile" data-page="cash"><span class="tile-icon">💵</span><span class="tile-label">Cash Counter</span><strong>${money(cash)}</strong><small>নোট ও কয়েন</small><span class="tile-arrow">↗</span></button><button class="balance-tile diary-tile" data-page="diary"><span class="tile-icon">📒</span><span class="tile-label">Diary Calculator</span><strong>${money(diary)}</strong><small>${categories.length}টি ক্যাটাগরি</small><span class="tile-arrow">↗</span></button></section><div class="section-line"><h2>প্রধান মেনু</h2><span>QUICK ACCESS</span></div><section class="menu-grid"><button class="menu-tile" data-page="cash"><span class="menu-icon blue-icon">💵</span><b>Cash Counter</b><small>Note + Coin গুনুন</small></button><button class="menu-tile" data-page="diary"><span class="menu-icon purple-icon">📒</span><b>Diary Calculator</b><small>মাধ্যমের ব্যালেন্স</small></button><button class="menu-tile" data-page="daily"><span class="menu-icon green-icon">🧮</span><b>আজকের হিসাব</b><small>দৈনিক সারাংশ ও খরচ</small></button><button class="menu-tile" data-page="history"><span class="menu-icon gold-icon">🗓️</span><b>হিসাবের ইতিহাস</b><small>আগের দিনের রেকর্ড</small></button></section><div class="daily-note"><span>✦</span><div><b>প্রতিদিনের হিসাব আলাদা থাকবে</b><small>নতুন দিনে আগের দিনের ব্যালেন্স নিজে থেকে যোগ হবে না।</small></div></div></main>${nav()}`; }
 function denominationRows(kind, values) {
  const data=kind==='notes'?day.notes:day.coins;
- const colors={500:'violet',200:'orange',100:'blue',50:'teal',20:'green',10:'brown'};
  return values.map(n=>{
   const qty=Math.max(0,Number(data[n]||0));
   return `<div class="denom-row ${kind==='notes'?'note-row':'coin-row'}">
-   <div class="denom-art ${colors[n]||'blue'}" aria-hidden="true"><span>₹${n}</span></div>
    <b class="denom-value">₹${n}</b>
    <div class="stepper">
-    <button class="minus-count" data-count="${kind}:${n}:-1" aria-label="₹${n} কমাও">−</button>
+    <button class="minus-count" data-count="${kind}:${n}:-1" aria-label="কমাও">−</button>
     <input class="qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="${kind}:${n}" aria-label="₹${n} এর সংখ্যা">
-    <button class="plus-count" data-count="${kind}:${n}:1" aria-label="₹${n} বাড়াও">+</button>
+    <button class="plus-count" data-count="${kind}:${n}:1" aria-label="বাড়াও">+</button>
    </div>
    <strong class="line-total">${money(n*qty*100)}</strong>
   </div>`;
@@ -45,24 +43,29 @@ function denominationRows(kind, values) {
 }
 function cashPage() {
  const nt=totalCounts(day.notes,NOTES), ct=totalCounts(day.coins,COINS);
- return `${header('Cash Counter','নোট ও কয়েন গুনুন')}
- <main class="content cash-screen">
-  <div class="cash-toolbar"><span class="cash-date">▣ ${dateLabel(selectedDate,{day:'numeric',month:'numeric',year:'numeric'})}</span>
-   <div class="cash-actions"><button id="clear-cash" class="clear-cash">Clear</button><button id="view-entries" class="view-entries">View Entry</button><button id="save-cash" class="save-cash">Save</button></div>
+ return `${header('Cash Counter','নোট ও কয়েনের হিসাব করুন')}
+ <main class="content cash-screen premium-cash">
+  <div class="cash-toolbar">
+   <span class="cash-date"><span class="date-icon">▦</span> ${dateLabel(selectedDate,{day:'2-digit',month:'2-digit',year:'numeric'})}</span>
+   <div class="cash-actions">
+    <button id="clear-cash" class="clear-cash"><span>▤</span> Clear</button>
+    <button id="view-entries" class="view-entries"><span>▤</span> View Entry</button>
+    <button id="save-cash" class="save-cash"><span>▣</span> Save</button>
+   </div>
   </div>
   <section class="cash-workspace">
    <div class="cash-notes-panel">
-    <div class="cash-panel-title notes-title"><span><span class="panel-icon notes-stack-icon">▤</span> নোট (Notes)</span><b id="notes-total">${money(nt)}</b></div>
+    <div class="cash-panel-title notes-title"><span><span class="panel-icon">💵</span> নোট (Notes)</span><b>মোট: <i id="notes-total">${money(nt)}</i></b></div>
     ${denominationRows('notes',NOTES)}
-    <div class="subtotal-row"><span>নোটের মোট (Total Notes)</span><strong id="notes-subtotal">${money(nt)}</strong></div>
+    <div class="subtotal-row"><span><span class="subtotal-icon">💵</span> নোটের মোট (Total Notes)</span><strong id="notes-subtotal">${money(nt)}</strong></div>
    </div>
    <div class="cash-coins-panel">
-    <div class="cash-panel-title coin-title"><span><span class="panel-icon coins-stack-icon">◉</span> কয়েন (Coins)</span><b id="coins-total">${money(ct)}</b></div>
-    <div class="coin-grid">${COINS.map(n=>{const qty=Math.max(0,Number(day.coins[n]||0));return `<div class="coin-cell"><span class="coin-art-large ${n===2||n===1?'silver':''}" aria-hidden="true"><i>₹</i><b>${n}</b></span><b>₹${n}</b><input class="coin-qty qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="coins:${n}" aria-label="₹${n} কয়েনের সংখ্যা"><strong class="coin-line-total">${money(n*qty*100)}</strong></div>`;}).join('')}</div>
-    <div class="subtotal-row"><span>কয়েনের মোট (Total Coins)</span><strong id="coins-subtotal">${money(ct)}</strong></div>
+    <div class="cash-panel-title coin-title"><span><span class="panel-icon">🪙</span> কয়েন (Coins)</span><b>মোট: <i id="coins-total">${money(ct)}</i></b></div>
+    <div class="coin-grid">${COINS.map(n=>{const qty=Math.max(0,Number(day.coins[n]||0));return `<div class="coin-cell"><span class="coin-symbol coin-${n}" aria-hidden="true"><span>₹</span><b>${n}</b></span><b class="coin-denom">₹${n}</b><input class="coin-qty qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="coins:${n}" aria-label="₹${n} কয়েনের সংখ্যা"><strong class="coin-line-total">${money(n*qty*100)}</strong></div>`;}).join('')}</div>
+    <div class="subtotal-row"><span><span class="subtotal-icon">🪙</span> কয়েনের মোট (Total Coins)</span><strong id="coins-subtotal">${money(ct)}</strong></div>
    </div>
   </section>
-  <section class="cash-grand-total"><span><i class="cash-bag-icon" aria-hidden="true">₹</i><i class="grand-divider"></i><span class="grand-copy">Cash Counter মোট ব্যালেন্স <small>(নোট + কয়েন)</small></span></span><strong id="cash-grand">${money(nt+ct)}</strong></section>
+  <section class="cash-grand-total"><span><span class="cash-bag">💰</span><span>Cash Counter মোট ব্যালেন্স<small>(নোট + কয়েন)</small></span></span><strong id="cash-grand">${money(nt+ct)}</strong></section>
  </main>`;
 }
 function diaryPage() {
