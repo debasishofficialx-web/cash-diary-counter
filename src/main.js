@@ -31,7 +31,7 @@ function denominationRows(kind, values) {
  return values.map(n=>{
   const qty=Math.max(0,Number(data[n]||0));
   return `<div class="denom-row ${kind==='notes'?'note-row':'coin-row'}">
-   <b class="denom-value">₹${n}</b>
+   <span class="denom-art note-art note-art-${n}" aria-hidden="true">₹${n}</span><b class="denom-value">₹${n}</b>
    <div class="stepper">
     <button class="minus-count" data-count="${kind}:${n}:-1" aria-label="কমাও">−</button>
     <input class="qty-input" type="text" inputmode="numeric" pattern="[0-9]*" lang="en" value="${qty}" data-qty="${kind}:${n}" aria-label="₹${n} এর সংখ্যা">
